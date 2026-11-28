@@ -1,0 +1,1398 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PhotoSet Organizer V0.4.4</title>
+<style>
+:root{font-family:system-ui,"Microsoft YaHei",sans-serif;color:#222;background:#f5f6f8}
+*{box-sizing:border-box}body{margin:0}header{background:#202938;color:#fff;padding:18px 24px}
+header h1{font-size:20px;margin:0 0 5px}header p{margin:0;color:#cbd5e1;font-size:13px}
+main{max-width:1500px;margin:20px auto;padding:0 18px}.panel{background:#fff;border:1px solid #e3e6eb;border-radius:10px;padding:16px;margin-bottom:14px}
+label{display:block;font-size:13px;color:#4b5563;margin-bottom:6px}input{width:100%;padding:10px;border:1px solid #cbd2dc;border-radius:7px;font-size:14px}
+button{border:0;border-radius:7px;padding:9px 14px;background:#2563eb;color:white;cursor:pointer;font-size:13px}
+button.secondary{background:#475569}button.warn{background:#b45309}button.danger{background:#b91c1c}button:disabled{opacity:.45;cursor:not-allowed}
+.actions{display:flex;gap:9px;align-items:end;flex-wrap:wrap}.field{flex:1;min-width:260px}.stats{display:flex;gap:22px;flex-wrap:wrap;color:#475569;font-size:13px}
+.stats strong{color:#111827;font-size:18px}.notice{font-size:13px;color:#64748b;line-height:1.6;margin-top:10px}
+#status,#hashStatus,#similarityStatus,#visualStatus{font-size:13px;margin:10px 0;color:#334155;overflow-wrap:anywhere}
+.progress{height:8px;background:#e5e7eb;border-radius:8px;overflow:hidden}.bar{height:100%;width:0;background:#2563eb;transition:width .2s}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.toolbar input{max-width:420px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.item{background:#fff;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden;min-width:0;position:relative}
+.item img{width:100%;height:150px;object-fit:contain;background:#eef0f3;display:block}.meta{padding:9px;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.name{font-weight:600;margin-bottom:4px}.muted{color:#64748b}.pager{display:flex;gap:10px;align-items:center;justify-content:center;margin:18px}.empty{padding:32px;text-align:center;color:#64748b}
+.selectline{display:flex;gap:7px;align-items:center;padding:8px 9px;border-top:1px solid #edf0f3;font-size:12px;color:#475569}
+.selectline input{width:16px;height:16px;margin:0}.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.dup-group,.pair,.group-card{border:1px solid #e5e7eb;border-radius:8px;padding:12px;margin:10px 0}.thumbrow{display:flex;gap:8px;overflow-x:auto;padding:6px 0}
+.thumbmini{width:112px;flex:0 0 112px;font-size:11px;overflow-wrap:anywhere}.thumbmini img{width:112px;height:90px;object-fit:contain;background:#eef0f3;border-radius:5px}
+.pairimages{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pairimages img{width:100%;height:180px;object-fit:contain;background:#eef0f3;border-radius:6px}
+.visual-review-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid #edf0f3}
+.visual-review-row label{display:flex;gap:8px;align-items:center;margin:0;font-size:13px;color:#334155;cursor:pointer}
+.visual-review-row input{width:17px;height:17px;margin:0}
+.visual-pager{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:16px 0}
+.visual-pager button{min-width:70px}.visual-pager span{font-size:13px;color:#475569}
+.grouphead{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.pill{font-size:11px;background:#eef2ff;color:#4338ca;padding:3px 8px;border-radius:99px}
+.sectiontitle{display:flex;align-items:center;gap:10px;margin:0 0 12px}.sectiontitle small{font-weight:400;color:#64748b}
+.cleanup-member{display:flex;gap:12px;align-items:center;border:1px solid #e5e7eb;border-radius:8px;padding:10px;margin:8px 0;min-width:0}.cleanup-member img{width:132px;height:112px;object-fit:contain;background:#eef0f3;border-radius:6px;flex:0 0 132px}.cleanup-member .details{min-width:0;overflow-wrap:anywhere;flex:1}.cleanup-member label{display:flex;gap:7px;align-items:center;margin:8px 0 0}.cleanup-member input{width:17px;height:17px}.cleanup-card{border:1px solid #dce2ea;border-radius:10px;padding:13px;margin:12px 0}.cleanup-card.conflict{border-color:#d97706;background:#fffbeb}.cleanup-summary{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0;color:#475569;font-size:13px}
+.set-candidate-card{border:1px solid #dce2ea;border-radius:10px;padding:13px;margin:12px 0;background:#fff}
+.set-candidate-card .candidate-preview{display:flex;gap:8px;overflow-x:auto;padding:8px 0}
+.set-candidate-card .candidate-preview img{width:104px;height:90px;object-fit:contain;background:#eef0f3;border-radius:6px}
+.set-candidate-member{border:1px solid #e5e7eb;border-radius:8px;padding:9px;overflow:hidden}
+.set-candidate-member img{width:100%;height:150px;object-fit:contain;background:#eef0f3;border-radius:6px}
+.set-candidate-member label{display:flex;gap:7px;align-items:center;margin:8px 0 0;cursor:pointer}
+.set-candidate-member input{width:17px;height:17px;margin:0}
+.set-candidate-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.candidate-merge-select{display:flex;gap:8px;align-items:center;font-size:13px;color:#475569;margin:8px 0}.candidate-merge-select input{width:17px;height:17px;margin:0}.merge-suggestion{border:1px solid #e5e7eb;border-radius:8px;padding:12px;margin:8px 0}.merge-suggestion strong{display:block;margin-bottom:5px}.merge-suggestion .muted{font-size:12px;line-height:1.5}
+.cross-match-title{font-size:13px;font-weight:600;margin:12px 0 6px;color:#334155}
+.cross-match-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin:8px 0}
+.cross-match-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;border:1px solid #e5e7eb;border-radius:8px;padding:8px;min-width:0;background:#fafbfc}
+.cross-match-score{grid-column:1/-1;font-size:12px;font-weight:600;color:#475569}
+.cross-match-side{min-width:0;font-size:11px;overflow-wrap:anywhere}
+.cross-match-side img{display:block;width:100%;height:132px;object-fit:contain;background:#eef0f3;border-radius:5px;margin-bottom:5px}
+
+.confirmed-merge-recommendation{border:1px solid #cbd5e1;border-radius:10px;padding:13px;margin:12px 0;background:#fbfdff}
+.confirmed-merge-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:10px 0}
+.confirmed-merge-group{border:1px solid #e2e8f0;border-radius:8px;padding:10px;background:#fff;min-width:0}
+.confirmed-merge-group .group-pick{display:flex;gap:8px;align-items:flex-start;font-size:13px;font-weight:600;cursor:pointer}
+.confirmed-merge-group .group-pick input{width:17px;height:17px;flex:0 0 17px;margin:1px 0 0}
+.confirmed-merge-group .group-preview{display:flex;gap:6px;overflow-x:auto;margin-top:8px}
+.confirmed-merge-group .group-preview img{width:86px;height:82px;object-fit:contain;background:#eef0f3;border-radius:5px;flex:0 0 86px}
+.confirmed-merge-edge{border-top:1px solid #e5e7eb;margin-top:12px;padding-top:10px}
+.confirmed-merge-edge-title{font-size:13px;font-weight:600;color:#334155;margin-bottom:5px}
+.confirmed-merge-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+
+.outfit-summary{display:flex;gap:18px;flex-wrap:wrap;padding:10px 0;color:#475569;font-size:13px}
+.outfit-summary strong{display:block;font-size:20px;color:#111827}
+.outfit-group-card{border:1px solid #dce2ea;border-radius:10px;padding:12px;margin:10px 0;background:#fff}
+.outfit-group-preview{display:flex;gap:8px;overflow-x:auto;margin:8px 0}
+.outfit-group-preview img{width:112px;height:100px;object-fit:contain;background:#eef0f3;border-radius:6px}
+.outfit-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:12px 0}
+.outfit-form label{display:block;margin:0}
+.outfit-form select,.outfit-form textarea,.outfit-form input{width:100%;padding:9px;border:1px solid #cbd2dc;border-radius:7px;font:inherit}
+.outfit-form textarea{min-height:70px;resize:vertical}
+.outfit-ai-box{border:1px solid #cbd5e1;border-radius:9px;background:#f8fafc;padding:12px;margin:12px 0;line-height:1.6}
+.outfit-ai-samples{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:10px 0}
+.outfit-ai-sample{border:1px solid #e5e7eb;border-radius:8px;padding:8px;background:#fff;font-size:12px}
+.outfit-ai-sample img{width:100%;height:140px;object-fit:contain;background:#eef0f3;border-radius:5px}
+.outfit-member-check{display:flex;gap:7px;align-items:center;margin-top:8px;font-size:12px}
+.outfit-member-check input{width:17px;height:17px}
+
+@media(max-width:640px){main{padding:0 10px}.panel{padding:12px}.pairimages img{height:120px}}
+</style></head>
+<body>
+<header><h1>PhotoSet Organizer <span style="font-weight:400">V0.4.5</span></h1><p>第一阶段重复清理 · 第二阶段元数据分析 · 第三阶段视觉检索 · 第四阶段套图确认 · 第五阶段服装识别与分类 · 本地处理</p></header>
+<main>
+<section class="panel">
+<h3 class="sectiontitle">图片库扫描 <small>沿用 V0.1，已有数据库不必重建</small></h3>
+<div class="actions">
+<div class="field"><label>图片源目录（粘贴 Windows 文件夹路径）</label><input id="source" placeholder="例如：D:\写真图片"></div>
+<div class="field"><label>工作目录（必须与之前扫描时相同，留空使用项目 workspace）</label><input id="workspace" placeholder="留空则使用项目目录下的 workspace"></div>
+<button class="secondary" onclick="selectWorkspace()">加载已有工作目录</button><button id="start" onclick="startScan()">开始扫描</button><button class="secondary" id="stop" onclick="stopScan()" disabled>停止</button>
+</div>
+<div id="status">已保留原图只读规则。重复检测不会删除文件。</div><div class="progress"><div class="bar" id="scanBar"></div></div>
+<div class="notice">重新扫描只会补充新文件或更新有变化的文件记录。隔离操作只把副本移动到隔离目录，并支持恢复；不会永久删除。</div>
+</section>
+<section class="panel"><div class="stats">
+<div>已入库图片<br><strong id="count">0</strong></div><div>文件总大小<br><strong id="bytes">0 B</strong></div><div>已计算指纹<br><strong id="hashed">0</strong></div><div>完全重复组<br><strong id="exactCount">0</strong></div><div>人工套图组<br><strong id="groupCount">0</strong></div><div>隔离的重复副本<br><strong id="quarantineCount">0</strong></div>
+</div></section>
+<section class="panel">
+<h3 class="sectiontitle">第一阶段：相似图片去重 <small>先完成这一阶段，再开放视觉特征检索</small></h3>
+<div class="actions">
+<button id="hashBtn" onclick="startHash()">计算图片指纹</button><button class="secondary" id="hashStop" onclick="stopHash()" disabled>停止计算</button>
+<button id="similarBtn" onclick="startSimilarity()" disabled>查找近似图片</button><button class="secondary" id="similarStop" onclick="stopSimilarity()" disabled>停止分析</button>
+<label style="display:flex;align-items:center;gap:7px;margin:0">相似阈值 <select id="threshold" style="padding:8px;border:1px solid #cbd2dc;border-radius:7px"><option value="4">较严格（4）</option><option value="6" selected>默认（6）</option><option value="8">较宽松（8）</option><option value="10">宽松（10）</option></select></label>
+</div>
+<div id="hashStatus">还没有计算指纹。建议先完成图片库扫描。</div><div class="progress"><div class="bar" id="hashBar"></div></div>
+<div id="similarityStatus">近似图片分析尚未运行。</div><div class="progress"><div class="bar" id="similarBar"></div></div>
+<div class="notice">完全重复使用 SHA-256 判断文件内容是否完全一致。近似图片使用 64 位差异哈希，只找画面非常接近的候选，不代表同一套写真。审核采用“默认保留”：你只需勾选识别错误的配对并批量排除；未勾选的配对默认保留。不会删除任何图片。</div>
+<div class="split" style="margin-top:14px">
+<div><div class="grouphead"><strong>完全重复文件</strong><button class="secondary" onclick="loadExact()">刷新结果</button></div><div id="exactResults" class="empty">计算指纹后显示完全重复的文件组</div></div>
+<div>
+<div class="grouphead"><strong>近似图片候选审核（dHash）</strong><button class="secondary" onclick="loadNear()">刷新结果</button></div>
+<div class="toolbar" style="margin-top:10px">
+<span id="nearReviewSummary" class="pill">候选统计加载中</span>
+<span id="nearMarkedCount" class="muted">已勾选错误 0 对</span>
+<label style="display:flex;align-items:center;gap:7px;margin:0">每页
+<select id="nearPageSize" onchange="nearPageSize=Number(this.value);nearPage=1;nearVisitedPages.clear();loadNear()" style="padding:8px;border:1px solid #cbd2dc;border-radius:7px">
+<option value="30">30 对</option><option value="60" selected>60 对</option><option value="100">100 对</option>
+</select></label>
+<button id="saveNearExclusions" onclick="saveNearExclusions()" disabled>排除勾选的错误配对</button>
+<button class="secondary" onclick="clearNearSelection()">清空勾选</button>
+<button class="secondary" id="nearViewToggle" onclick="toggleNearExcluded()">查看已排除误判</button>
+</div>
+<div id="nearResults" class="empty">运行近似图片分析后显示候选对</div>
+<div class="visual-pager" id="nearPager">
+<button class="secondary" id="nearFirstPage" onclick="goNearPage(1)" disabled>首页</button>
+<button class="secondary" id="nearPrevPage" onclick="changeNearPage(-1)" disabled>上一页</button>
+<span id="nearPageLabel">第 1 页</span>
+<button class="secondary" id="nearNextPage" onclick="changeNearPage(1)" disabled>下一页</button>
+<button class="secondary" id="nearLastPage" onclick="goNearPage('last')" disabled>末页</button>
+</div>
+<div class="toolbar" style="margin-top:12px">
+<span id="nearWorkflowStatus" class="muted">完成 dHash 审核并处理待隔离的重复图片组后，才能进入第二阶段元数据分析。</span>
+<button id="completeNearReview" onclick="completeNearReview()" disabled>我已完成本轮相似图片审核</button>
+</div>
+</div>
+</div>
+</section>
+<section class="panel">
+<h3 class="sectiontitle">第一阶段后续：重复图片清理 <small>只使用你已经审核通过的 dHash 配对，不使用 DINOv2 的 24,924 对候选</small></h3>
+<div class="notice">这里直接读取你已经保存的审核结果：被你勾选并排除的配对不会参与清理；未排除的 dHash 配对会整理成重复图片组。每组会推荐保留一张，你可以调整。其他副本只会移动到隔离目录，不会永久删除；隔离记录支持恢复。</div>
+<div class="toolbar" style="margin-top:12px">
+<button id="prepareCleanupBtn" onclick="prepareCleanup()">根据现有审核结果生成重复图片组</button>
+<button class="secondary" onclick="refreshCleanup()">刷新清理状态</button>
+<span id="cleanupStats" class="pill">正在读取清理状态</span>
+</div>
+<div id="cleanupStatus" class="notice">尚未生成重复图片组。</div>
+<div id="cleanupGroups" class="empty">点击“生成重复图片组”后显示清理预览。</div>
+<div class="visual-pager" id="cleanupPager">
+<button class="secondary" id="cleanupFirst" onclick="goCleanupPage(1)" disabled>首页</button>
+<button class="secondary" id="cleanupPrev" onclick="changeCleanupPage(-1)" disabled>上一页</button>
+<span id="cleanupPageLabel">第 1 页</span>
+<button class="secondary" id="cleanupNext" onclick="changeCleanupPage(1)" disabled>下一页</button>
+<button class="secondary" id="cleanupLast" onclick="goCleanupPage('last')" disabled>末页</button>
+</div>
+<div class="panel" style="background:#f8fafc;margin-top:14px">
+<label for="quarantineDir">重复照片隔离目录（必须位于原图片源目录之外）</label>
+<input id="quarantineDir" placeholder="默认使用工作目录下的 重复照片隔离区">
+<div class="notice">移动前会验证文件内容；跨磁盘移动时先复制并校验 SHA-256，再删除原位置文件。若校验失败，原文件保留。请确保隔离目录有足够空间。</div>
+<button id="moveDuplicatesBtn" class="warn" onclick="moveDuplicates()" disabled>将每组多余副本移动到隔离区</button>
+</div>
+<div class="grouphead" style="margin-top:18px"><strong>已隔离文件（可恢复）</strong><button class="secondary" onclick="loadQuarantine()">刷新隔离记录</button></div>
+<div id="quarantineList" class="empty">尚无隔离文件。</div>
+</section>
+<section class="panel">
+<h3 class="sectiontitle">第二阶段：图片附属信息分析与拍摄批次预分组 <small>先利用元数据缩小候选范围，不直接认定为同一套写真</small></h3>
+<div class="notice">请先完成第一阶段 dHash 审核，并处理待隔离的重复图片组。此阶段仅读取照片中的 EXIF、XMP、IPTC 和文件信息，不修改原图。拍摄时间接近、来自同一文件夹或共享标题，只表示可能属于同一拍摄批次，不代表一定是同一套写真或同一套服装。</div>
+<div class="actions" style="margin-top:12px">
+<button id="metadataStart" onclick="startMetadataAnalysis()">分析图片附属信息</button>
+<button class="secondary" id="metadataStop" onclick="stopMetadataAnalysis()" disabled>停止分析</button>
+<label style="display:flex;align-items:center;gap:7px;margin:0">最短相邻拍摄间隔
+<select id="metadataMinGap" style="padding:8px;border:1px solid #cbd2dc;border-radius:7px">
+<option value="0" selected>不限（0 分钟）</option><option value="5">5 分钟</option><option value="15">15 分钟</option><option value="30">30 分钟</option><option value="60">1 小时</option><option value="120">2 小时</option><option value="240">4 小时</option><option value="360">6 小时</option><option value="480">8 小时</option><option value="720">12 小时</option>
+</select></label>
+<label style="display:flex;align-items:center;gap:7px;margin:0">最长相邻拍摄间隔
+<select id="metadataMaxGap" style="padding:8px;border:1px solid #cbd2dc;border-radius:7px">
+<option value="30">30 分钟</option><option value="60">1 小时</option><option value="120">2 小时</option><option value="240">4 小时</option><option value="360">6 小时</option><option value="720">12 小时</option><option value="1440" selected>24 小时</option><option value="2160">36 小时</option><option value="2880">48 小时</option>
+</select></label>
+<button id="metadataBuild" onclick="buildMetadataSessions()" disabled>生成拍摄批次候选</button>
+</div>
+<div id="metadataStatus" class="notice">尚未分析图片附属信息。开始后会读取当前图片库；文件未变化的已分析记录会跳过。</div>
+<div class="progress"><div class="bar" id="metadataBar"></div></div>
+<div class="stats" style="margin-top:14px">
+<div>已分析<br><strong id="metaAnalyzed">0/0</strong></div>
+<div>有拍摄时间<br><strong id="metaCapture">0</strong></div>
+<div>含 EXIF<br><strong id="metaExif">0</strong></div>
+<div>含 XMP<br><strong id="metaXmp">0</strong></div>
+<div>含 IPTC<br><strong id="metaIptc">0</strong></div>
+<div>有相机信息<br><strong id="metaCamera">0</strong></div>
+<div>无可用元数据<br><strong id="metaEmpty">0</strong></div>
+<div>读取异常<br><strong id="metaErrors">0</strong></div>
+</div>
+<div id="metadataSummary" class="notice">元数据统计尚未生成。</div>
+<div class="grouphead" style="margin-top:16px">
+<strong id="metadataSessionSummary">尚未生成拍摄批次候选</strong>
+<label style="display:flex;align-items:center;gap:7px;margin:0">候选类型
+<select id="metadataKind" onchange="metadataPage=1;loadMetadataSessions()" style="padding:8px;border:1px solid #cbd2dc;border-radius:7px">
+<option value="all">全部类型</option><option value="time_batch">拍摄时间批次</option><option value="shared_title">共同标题</option><option value="shared_keyword">共同关键词</option><option value="folder_hint">同一子目录</option>
+</select></label>
+<button class="secondary" onclick="loadMetadataSessions()">刷新候选</button>
+</div>
+<div id="metadataSessions" class="empty">完成元数据分析并生成候选后，这里显示可能属于同一拍摄批次的图片。</div>
+<div class="visual-pager">
+<button class="secondary" id="metaFirst" onclick="goMetadataPage(1)" disabled>首页</button>
+<button class="secondary" id="metaPrev" onclick="changeMetadataPage(-1)" disabled>上一页</button>
+<span id="metaPageLabel">第 1 页</span>
+<button class="secondary" id="metaNext" onclick="changeMetadataPage(1)" disabled>下一页</button>
+<button class="secondary" id="metaLast" onclick="goMetadataPage('last')" disabled>末页</button>
+</div>
+<div id="metadataDetail"></div>
+<div class="notice">间隔规则：按拍摄时间排序后，相邻两张照片的时间差必须处于“最短～最长”范围内才会连接到同一时间批次；小于最短值或大于最长值就断开。为防止连续链条越拉越长，整组首末照片的总跨度也不能超过“最长”值。默认 0 分钟～24 小时；最短值最高 12 小时，最长值最高 48 小时。注意：这是拍摄时间批次线索，不代表最终套图。<br>当前使用 Pillow 读取常见嵌入式元数据，不保证覆盖所有相机私有 MakerNote、RAW/HEIC 或复杂元数据变体。为减少隐私暴露，不保存 GPS 经纬度和设备序列号。没有拍摄时间的图片不会用文件修改时间冒充拍摄时间。</div>
+</section>
+<section class="panel">
+<h3 class="sectiontitle">第三阶段：视觉特征检索 <small>先按元数据建立拍摄批次候选，再在批次内进行视觉比较</small></h3>
+<div class="actions">
+<button id="visualBtn" onclick="startVisual()" disabled>计算视觉特征</button>
+<button class="secondary" id="visualStop" onclick="stopVisual()" disabled>停止计算</button>
+<label style="display:flex;align-items:center;gap:7px;margin:0">最低相似度
+<select id="visualThreshold" onchange="visualPage=1;loadVisualPairs()" style="padding:8px;border:1px solid #cbd2dc;border-radius:7px">
+<option value="0.60">60%</option><option value="0.70" selected>70%</option><option value="0.75">75%</option><option value="0.80">80%</option><option value="0.85">85%</option>
+</select></label>
+<label style="display:flex;align-items:center;gap:7px;margin:0">每页显示
+<select id="visualPageSize" onchange="visualPageSize=Number(this.value);visualPage=1;loadVisualPairs()" style="padding:8px;border:1px solid #cbd2dc;border-radius:7px">
+<option value="30">30 对</option><option value="60" selected>60 对</option><option value="100">100 对</option>
+</select></label>
+<label style="display:flex;align-items:center;gap:7px;margin:0">候选范围
+<select id="visualScope" onchange="visualPage=1;loadVisualPairs()" style="padding:8px;border:1px solid #cbd2dc;border-radius:7px"><option value="all">全部</option><option value="same_batch">同一元数据批次</option><option value="metadata_missing">元数据不足补充检索</option><option value="cross_batch_high">跨批次高相似回查</option></select></label>
+<button class="secondary" onclick="loadVisualPairs()">刷新候选</button>
+</div>
+<div id="visualGateNotice" class="notice">请先完成第一阶段的相似图片去重审核，再完成元数据分析和拍摄批次候选生成。</div><div id="visualStatus">视觉特征只用于寻找同一套写真线索。隔离重复副本后，已有 DINOv2 特征会复用，并仅对保留图片重新生成候选。</div>
+<div class="progress"><div class="bar" id="visualBar"></div></div>
+<div class="notice">视觉候选按元数据线索分层：同一时间/标题/目录候选组内保留较宽松的视觉近邻；缺少元数据的图片使用更严格的全库补充检索；两个不同拍摄批次之间只保留极高视觉相似度，供时间戳异常回查。任何候选都不等于同一套写真。</div>
+<div class="toolbar" style="margin-top:12px">
+<span id="visualReviewSummary" class="pill">候选统计加载中</span>
+<span id="visualMarkedCount" class="muted">已勾选错误 0 对</span>
+<button id="saveVisualExclusions" onclick="saveVisualExclusions()" disabled>排除勾选的错误图片对</button>
+<button class="secondary" onclick="clearVisualReviewSelection()">清空勾选</button>
+<button class="secondary" id="visualViewToggle" onclick="toggleVisualExcluded()">查看已排除项</button>
+</div>
+<div id="visualResults" class="empty">完成视觉特征计算后，这里显示相似图片候选。</div>
+<div class="visual-pager" id="visualPager">
+<button class="secondary" id="visualFirstPage" onclick="goVisualPage(1)" disabled>首页</button>
+<button class="secondary" id="visualPrevPage" onclick="changeVisualPage(-1)" disabled>上一页</button>
+<span id="visualPageLabel">第 1 页</span>
+<button class="secondary" id="visualNextPage" onclick="changeVisualPage(1)" disabled>下一页</button>
+<button class="secondary" id="visualLastPage" onclick="goVisualPage('last')" disabled>末页</button>
+</div>
+</section>
+<section class="panel">
+<h3 class="sectiontitle">第四阶段：按批次审核套图候选 <small>从逐对审核转为整组审核，重点拆分换装</small></h3>
+<div class="notice">你已观察到：同一元数据批次中的图片，大多数确实属于同一套写真。因此这里不要求你逐一审核上万对视觉关系，而是把元数据批次整理成不重叠的“套图候选组”。DINOv2 组内关联数量和相似度会作为辅助线索显示，但不会自动判定服装或套图。默认优先级：拍摄时间批次 → 共同标题 → 共同关键词 → 同一子目录；低优先级只接收尚未分配的图片。每张图片最多进入一个待审核候选。<br><strong>注意：</strong>候选组不是最终套图。请重点检查同一批次中是否发生换装；把不同服装的照片勾选出来，拆成另一个候选组。确认后才会写入“人工套图分组”，不会移动或修改原图。</div>
+<div class="toolbar" style="margin-top:12px">
+<button id="generateSetCandidates" onclick="generatePhotoSetCandidates()">根据元数据批次生成套图候选</button>
+<button class="secondary" onclick="loadPhotoSetCandidates()">刷新候选</button>
+<label style="display:flex;align-items:center;gap:7px;margin:0">候选状态
+<select id="setCandidateStatus" onchange="setCandidatePage=1;loadPhotoSetCandidates()" style="padding:8px;border:1px solid #cbd2dc;border-radius:7px">
+<option value="pending" selected>全部待审核</option><option value="small">5 张图片内的图片组（待审核）</option><option value="large">多于 5 张图片的图片组（待审核）</option><option value="skipped">暂时跳过</option><option value="confirmed">已确认</option><option value="rejected">已判定不是套图</option><option value="merged">已并入其他组</option><option value="undone">已撤销的拆分组</option><option value="all">全部</option>
+</select></label>
+<span id="setCandidateSummary" class="pill">尚未生成套图候选</span><span class="muted">可分别筛选 1～5 张和多于 5 张的待审核图片组。</span>
+</div>
+<div class="cleanup-card" style="margin-top:12px">
+ <div class="grouphead"><strong>候选组合并</strong><span id="candidateMergeSelectionCount" class="pill">已选 0 组</span></div>
+ <div class="notice">当一套写真被拆成两个或多个候选组时，在列表中勾选这些组后合并。默认保留图片最多的组作为主组；合并不移动原图，操作可以撤销。</div>
+ <div class="set-candidate-actions"><button id="mergeCandidatesBtn" onclick="mergeSelectedPhotoSetCandidates()" disabled>合并勾选的候选组</button><button class="secondary" onclick="clearCandidateSelection()">清空选择</button><button class="secondary" onclick="loadCandidateHistory()">刷新最近操作</button><button class="warn" id="undoCandidateActionBtn" onclick="undoLatestCandidateAction()" disabled>撤销最近一次合并/拆分</button><span id="candidateHistoryStatus" class="muted">暂无可撤销操作</span></div>
+</div>
+<div class="cleanup-card">
+ <div class="grouphead"><strong>跨组视觉关联提示</strong><button class="secondary" onclick="loadCandidateMergeSuggestions()">刷新关联</button></div>
+ <div class="notice">如果两个候选组之间存在多对 DINOv2 视觉近邻，程序会提示检查是否属于同一套写真。这里只提供线索，不会自动合并。</div>
+ <div id="candidateMergeSuggestions" class="empty">正在读取跨组视觉关联……</div>
+</div>
+<div id="setCandidateStatusText" class="notice">生成后，每个候选组可以整体确认、拆分换装，也可以与其他候选组合并。</div>
+<div id="setCandidateList" class="empty">点击“根据元数据批次生成套图候选”。</div>
+<div class="visual-pager">
+<button class="secondary" id="setCandidateFirst" onclick="goSetCandidatePage(1)" disabled>首页</button>
+<button class="secondary" id="setCandidatePrev" onclick="changeSetCandidatePage(-1)" disabled>上一页</button>
+<span id="setCandidatePageLabel">第 1 页</span>
+<button class="secondary" id="setCandidateNext" onclick="changeSetCandidatePage(1)" disabled>下一页</button>
+<button class="secondary" id="setCandidateLast" onclick="goSetCandidatePage('last')" disabled>末页</button>
+</div>
+<div id="setCandidateDetail"></div>
+</section>
+<section class="panel" id="outfitStagePanel">
+<h3 class="sectiontitle">第五阶段：服装识别与分类 <small>只处理第四阶段已经人工确认的套图</small></h3>
+<div class="notice">本阶段以已确认的人工套图组为单位。DINOv2 只负责视觉相似特征，不负责理解服装；服装分析需要额外的本地视觉语言模型。你可以先手动分类；配置 Ollama 视觉模型后，再让模型提出服装类型、具体款式、颜色和换装疑点。AI 结果只是建议，必须由你审核保存。图片只发送到本机 Ollama 地址，不会上传云端。</div>
+<div class="cleanup-card">
+ <div class="grouphead"><strong>本地视觉模型设置（Ollama）</strong><span id="outfitOllamaConnection" class="pill">尚未检查</span></div>
+ <div class="actions" style="margin-top:10px">
+  <div class="field"><label>Ollama 服务地址（仅允许本机）</label><input id="outfitOllamaUrl" value="http://127.0.0.1:11434"></div>
+  <div class="field"><label>视觉模型（保留两种选择）</label>
+   <select id="outfitOllamaModel" style="padding:9px;border:1px solid #cbd2dc;border-radius:7px;width:100%">
+    <option value="qwen3-vl:4b">Qwen3-VL 4B（默认，较省显存）</option>
+    <option value="qwen2.5vl:7b">Qwen2.5-VL 7B（较大模型）</option>
+   </select>
+  </div>
+  <div class="field"><label>上下文长度</label>
+   <select id="outfitOllamaNumCtx" style="padding:9px;border:1px solid #cbd2dc;border-radius:7px;width:100%">
+    <option value="4096">4096</option><option value="8192" selected>8192（推荐起点）</option><option value="12288">12288（需要更多内存）</option>
+   </select>
+  </div>
+  <div class="field"><label>每批图片数量</label>
+   <select id="outfitOllamaBatchSize" style="padding:9px;border:1px solid #cbd2dc;border-radius:7px;width:100%">
+    <option value="1">1 张</option><option value="2">2 张</option><option value="3" selected>3 张（默认）</option>
+   </select>
+  </div>
+  <button class="secondary" onclick="checkOutfitOllama()">检查本地模型</button>
+  <button onclick="saveOutfitOllamaConfig()">保存模型设置</button>
+  <button class="secondary" onclick="testOutfitOllama()">用一组照片测试模型</button>
+ </div>
+ <div id="outfitOllamaStatus" class="notice">默认使用 qwen3-vl:4b、上下文 8192、每批 3 张。也可以切换到 qwen2.5vl:7b。模型必须先安装在本机 Ollama 中。</div>
+ <div class="notice">安装命令：<code>ollama pull qwen3-vl:4b</code> 或 <code>ollama pull qwen2.5vl:7b</code>。每组最多抽取 6 张代表照片；按设置拆成多个请求批次，最后再用文本摘要汇总跨批次结论。每批图片数不是套图总图片数量。</div>
+ <div class="notice" id="outfitModelResourceHint">默认配置适用于先测试 Qwen3-VL 4B。切换到 7B 后，如果出现显存不足，可将每批图片降到 1 张、上下文降到 4096，并关闭其他 GPU 重负载程序。</div>
+</div>
+<div class="outfit-summary">
+ <div>人工套图组<strong id="outfitTotalGroups">0</strong></div>
+ <div>AI 已分析<strong id="outfitAiDone">0</strong></div>
+ <div>待人工分类<strong id="outfitManualPending">0</strong></div>
+ <div>疑似换装<strong id="outfitChangeFlagged">0</strong></div>
+</div>
+<div class="toolbar">
+ <label style="display:flex;align-items:center;gap:7px;margin:0">查看范围
+  <select id="outfitGroupFilter" onchange="outfitGroupPage=1;loadOutfitGroups()" style="padding:8px;border:1px solid #cbd2dc;border-radius:7px">
+   <option value="all">全部已确认套图</option><option value="unclassified" selected>待人工分类</option><option value="reviewed">已人工审核</option><option value="change_flagged">AI 提示可能换装</option><option value="ai_error">AI 分析失败</option>
+  </select>
+ </label>
+ <button class="secondary" onclick="selectVisibleOutfitGroups()">勾选当前页</button>
+ <button class="secondary" onclick="clearOutfitGroupSelection()">清空勾选</button>
+ <span id="outfitGroupSelectionCount" class="pill">已选 0 组</span>
+ <button id="analyzeSelectedOutfitGroups" onclick="startOutfitAnalysis()" disabled>AI 分析勾选套图</button>
+ <button class="secondary" id="mergeSelectedOutfitGroupsBtn" onclick="mergeSelectedConfirmedOutfitGroups()" disabled>合并勾选的已确认套图组</button>
+ <button class="warn" id="stopOutfitAnalysisBtn" onclick="stopOutfitAnalysis()" disabled>停止 AI 分析</button>
+ <button class="secondary" onclick="loadOutfitGroups()">刷新套图</button>
+ <button class="secondary" onclick="loadOutfitGroupMergeHistory()">刷新合并记录</button>
+ <button class="warn" id="undoOutfitGroupMergeBtn" onclick="undoLatestOutfitGroupMerge()" disabled>撤销最近一次套图组合并</button>
+ <span id="outfitGroupMergeHistoryStatus" class="muted">暂无合并记录</span>
+</div>
+<div class="notice">第四阶段的「候选组合并」只处理待审核候选。已经确认的套图请在这里勾选至少两个组，再点击「合并勾选的已确认套图组」。合并不会移动原图，来源组保留为可恢复记录；若原分类不一致，合并后会要求重新审核。</div>
+<div class="cleanup-card" id="confirmedOutfitMergePanel">
+ <div class="grouphead"><strong>已确认套图关联推荐</strong><button class="secondary" onclick="loadConfirmedOutfitMergeSuggestions()">刷新关联推荐</button></div>
+ <div class="notice">这里会把两组或多组之间存在 DINOv2 视觉近邻的已确认套图放在同一组推荐卡片里，并展示两组之间实际匹配的照片。你可以逐组勾选，也可以全选全部推荐或只全选单个推荐集合；程序不会自动合并。勾选后可使用上方「合并勾选的已确认套图组」，也可在推荐卡片内直接合并本卡片中勾选的组。</div>
+ <div class="toolbar" style="margin-top:10px">
+  <button class="secondary" id="selectAllConfirmedRecommendations" onclick="selectAllConfirmedRecommendations()">全选全部推荐</button>
+  <button class="secondary" id="clearAllConfirmedRecommendations" onclick="clearAllConfirmedRecommendations()">取消全部推荐选择</button>
+  <span id="confirmedRecommendationSelectionCount" class="pill">已选 0 / 0 组</span>
+  <label style="display:flex;align-items:center;gap:7px;margin:0">最低相似度
+   <select id="confirmedOutfitMergeThreshold" onchange="loadConfirmedOutfitMergeSuggestions()" style="padding:8px;border:1px solid #cbd2dc;border-radius:7px">
+    <option value="0.75">75%</option><option value="0.80" selected>80%</option><option value="0.85">85%</option><option value="0.90">90%</option>
+   </select>
+  </label>
+  <span id="confirmedOutfitMergeStats" class="pill">关联推荐加载中</span>
+ </div>
+ <div id="confirmedOutfitMergeSuggestions" class="empty">正在查找已确认套图之间的视觉关联……</div>
+</div>
+<div class="notice" id="outfitAnalysisStatus">AI 分析尚未启动。每组最多抽取 6 张代表照片；大组只抽样，不会把样本结果冒充为全组保证。</div>
+<div class="progress"><div class="bar" id="outfitAnalysisBar"></div></div>
+<div id="outfitGroupList" class="empty">载入已确认的人工套图组……</div>
+<div class="visual-pager">
+ <button class="secondary" onclick="goOutfitGroupPage(1)" id="outfitFirst" disabled>首页</button>
+ <button class="secondary" onclick="changeOutfitGroupPage(-1)" id="outfitPrev" disabled>上一页</button>
+ <span id="outfitPageLabel">第 1 页</span>
+ <button class="secondary" onclick="changeOutfitGroupPage(1)" id="outfitNext" disabled>下一页</button>
+ <button class="secondary" onclick="goOutfitGroupPage('last')" id="outfitLast" disabled>末页</button>
+</div>
+<div id="outfitGroupDetail"></div>
+<div class="cleanup-card">
+ <div class="grouphead"><strong>服装分类体系</strong><span class="muted">可添加你自己的服装类型和具体款式，避免重复命名</span></div>
+ <div id="outfitTaxonomyView" class="notice">正在读取分类体系……</div>
+ <div class="set-candidate-actions"><button class="secondary" onclick="addOutfitType()">添加服装类型</button><button class="secondary" onclick="addOutfitStyle()">给选定类型添加具体款式</button></div>
+</div>
+</section>
+<section class="panel">
+<h3 class="sectiontitle">图片库 <small>勾选图片后可以创建人工套图组；选中状态跨页保留</small></h3>
+<div class="toolbar"><input id="search" placeholder="按文件名或路径搜索" onkeydown="if(event.key==='Enter'){page=1;loadImages()}"><button onclick="page=1;loadImages()">搜索</button><button class="secondary" onclick="loadImages()">刷新</button><span id="selectedCount" class="pill">已选 0 张</span><button id="createGroupBtn" onclick="createGroupFromSelection()" disabled>将选中图片建为套图组</button><button class="secondary" onclick="clearSelection()">清空选择</button></div>
+<div id="grid" class="grid"><div class="empty">图片列表加载中……</div></div>
+<div class="pager"><button class="secondary" onclick="changePage(-1)">上一页</button><span id="pageLabel">第 1 页</span><button class="secondary" onclick="changePage(1)">下一页</button></div>
+</section>
+<section class="panel">
+<div class="grouphead"><h3 class="sectiontitle" style="margin:0">人工套图分组 <small>只是建立候选集合，不会改变原文件目录</small></h3><button class="secondary" onclick="loadGroups()">刷新分组</button></div>
+<div id="groupsList" class="empty">还没有人工创建的套图组</div>
+<div id="groupDetail"></div>
+</section>
+</main>
+<script>
+let page=1,total=0;const selectedIds=new Set();
+let visualPage=1,visualPageSize=60,visualTotal=0,visualExcludedTotal=0,visualShowExcluded=false;
+const markedVisualWrong=new Set();
+let nearPage=1,nearPageSize=60,nearTotal=0,nearBaseTotal=0,nearExcludedTotal=0,nearShowExcluded=false;
+const nearVisitedPages=new Set();
+let nearSimilarityReady=false,nearReviewCompleted=false;
+const markedNearWrong=new Set();
+let cleanupPage=1,cleanupPageSize=10,cleanupTotal=0,cleanupGroups=[];
+let metadataPage=1,metadataPageSize=12,metadataTotal=0,metadataReportReady=false;
+let setCandidatePage=1,setCandidatePageSize=12,setCandidateTotal=0;
+let activeSetCandidateId=null,setCandidateDetailPage=1,setCandidateDetailPageSize=60,setCandidateDetailTotal=0;
+const selectedSetCandidateImages=new Set();
+let selectedCandidateIds=new Set();
+let candidateMetaMap=new Map();
+let candidateHistoryCache=[];
+let splitCandidateRequestInProgress=false;
+let lastCandidateSplitNotice="";
+let outfitTaxonomy=[];
+let outfitGroupPage=1,outfitGroupPageSize=12,outfitGroupTotal=0;
+let activeOutfitGroupId=null,outfitDetailPage=1,outfitDetailPageSize=60,outfitDetailTotal=0;
+const selectedOutfitGroupIds=new Set();
+const confirmedOutfitRecommendationGroupIds=new Set();
+const outfitGroupMetaMap=new Map();
+const selectedOutfitSplitImageIds=new Set();
+let lastOutfitSplitHistoryId=null;
+let outfitAnalysisPollTimer=null;
+let outfitOllamaSettingsLoaded=false;
+let outfitGroupMergeRunning=false;
+const $=id=>document.getElementById(id);
+function fmtBytes(n){if(n<1024)return n+" B";let u=["KB","MB","GB","TB"],i=-1;do{n/=1024;i++}while(n>=1024&&i<u.length-1);return n.toFixed(1)+" "+u[i]}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function api(url,options={}){const r=await fetch(url,options);let d;try{d=await r.json()}catch{d={}}if(!r.ok)throw Error(d.detail||`请求失败：${r.status}`);return d}
+async function selectWorkspace(){const workspace=$("workspace").value.trim();if(!workspace){alert("请填写之前使用的工作目录路径");return}try{nearPage=1;nearShowExcluded=false;nearVisitedPages.clear();markedNearWrong.clear();selectedOutfitGroupIds.clear();outfitGroupMetaMap.clear();outfitOllamaSettingsLoaded=false;const d=await api("/api/workspace/select",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({workspace})});await loadSummary();await loadImages();await loadGroups();await loadNear();await refreshCleanup();await loadCleanupGroups();await loadQuarantine();pollMetadata();pollVisual();await loadOutfitTaxonomy();await checkOutfitOllama();await loadOutfitSummary();await loadOutfitGroups();await loadOutfitGroupMergeHistory();await loadConfirmedOutfitMergeSuggestions();alert(`已加载工作目录：${d.count} 张图片，${fmtBytes(d.bytes)}`)}catch(e){alert(e.message)}}
+async function startScan(){const source=$("source").value.trim();if(!source){alert("请先填写图片源目录");return}$("start").disabled=true;try{await api("/api/scan",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({source,workspace:$("workspace").value.trim()||null})});pollScan()}catch(e){alert(e.message);$("start").disabled=false}}
+async function stopScan(){await api("/api/stop",{method:"POST"});pollScan()}
+async function pollScan(){try{const s=await api("/api/status");$("status").textContent=s.message+(s.current?" · 当前："+s.current:"");$("start").disabled=s.running;$("stop").disabled=!s.running;$("scanBar").style.width=s.running?"100%":"0%";if(s.running)setTimeout(pollScan,1000);else{loadSummary();loadImages();loadNear();refreshCleanup();pollMetadata();pollVisual()}}catch(e){setTimeout(pollScan,2000)}}
+async function loadSummary(){try{const d=await api("/api/summary");$("count").textContent=d.count;$("bytes").textContent=fmtBytes(d.bytes);$("hashed").textContent=d.hashed;$("exactCount").textContent=d.exact_duplicate_groups;$("groupCount").textContent=d.photo_groups;$("quarantineCount").textContent=d.quarantined||0}catch(e){console.error(e)}}
+async function loadImages(){try{const q=encodeURIComponent($("search").value.trim());const d=await api(`/api/images?page=${page}&page_size=60&q=${q}`);total=d.total;$("pageLabel").textContent=`第 ${page} 页 / 共 ${Math.max(1,Math.ceil(total/60))} 页（${total} 张）`;const grid=$("grid");grid.innerHTML="";if(!d.items.length){grid.innerHTML='<div class="empty">没有找到图片记录</div>';return}for(const x of d.items){const el=document.createElement("div");el.className="item";const img=document.createElement("img");img.loading="lazy";img.src=x.thumb;img.alt=x.name;const meta=document.createElement("div");meta.className="meta";meta.innerHTML=`<div class="name">${esc(x.name)}</div><div class="muted">${x.width||"未知"} × ${x.height||"未知"} · ${fmtBytes(x.size)} · ${esc(x.ext)}</div><div class="muted">${Object.keys(x.exif).length?"含常见 EXIF 信息":"未读取到常见 EXIF 字段"}</div><div class="muted">${esc(x.path)}</div>`;const line=document.createElement("label");line.className="selectline";const cb=document.createElement("input");cb.type="checkbox";cb.checked=selectedIds.has(x.id);cb.addEventListener("change",()=>{cb.checked?selectedIds.add(x.id):selectedIds.delete(x.id);updateSelection()});line.append(cb,document.createTextNode("选入套图组"));el.append(img,meta,line);grid.append(el)}updateSelection()}catch(e){$("grid").innerHTML=`<div class="empty">图片列表加载失败：${esc(e.message)}</div>`}}
+function changePage(n){const max=Math.max(1,Math.ceil(total/60));page=Math.min(max,Math.max(1,page+n));loadImages()}
+function updateSelection(){$("selectedCount").textContent=`已选 ${selectedIds.size} 张`;$ ("createGroupBtn").disabled=selectedIds.size===0}
+function clearSelection(){selectedIds.clear();updateSelection();loadImages()}
+async function createGroupFromSelection(){if(!selectedIds.size)return;const name=prompt("给这组写真起个临时名称：",`待整理套图 ${new Date().toLocaleDateString()}`);if(name===null)return;try{const d=await api("/api/groups",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,image_ids:[...selectedIds]})});alert(`已创建套图组「${d.name}」，包含 ${d.count} 张图片。`);selectedIds.clear();updateSelection();loadGroups();loadSummary();loadImages()}catch(e){alert(e.message)}}
+async function startHash(){try{$("hashBtn").disabled=true;await api("/api/hash/start",{method:"POST"});pollHash()}catch(e){alert(e.message);$("hashBtn").disabled=false}}
+async function stopHash(){await api("/api/hash/stop",{method:"POST"});pollHash()}
+async function pollHash(){try{const s=await api("/api/hash/status");let p=s.total?Math.round(s.processed/s.total*100):0;let bp=s.bytes_total?Math.round(s.bytes_processed/s.bytes_total*100):0;$("hashStatus").textContent=`${s.message} · 文件 ${s.processed}/${s.total}（${p}%）· 数据量 ${fmtBytes(s.bytes_processed)}/${fmtBytes(s.bytes_total)}（${bp}%） · 异常 ${s.errors}`+(s.current?` · 当前：${s.current}`:"");$("hashBar").style.width=(s.bytes_total?bp:p)+"%";$("hashBtn").disabled=s.running;$("hashStop").disabled=!s.running;$("similarBtn").disabled=s.running; if(s.running)setTimeout(pollHash,1000);else{loadSummary();loadExact();loadNear();pollVisual()}}catch(e){setTimeout(pollHash,2000)}}
+async function startSimilarity(){try{$("similarBtn").disabled=true;nearVisitedPages.clear();markedNearWrong.clear();nearPage=1;nearShowExcluded=false;nearSimilarityReady=false;nearReviewCompleted=false;updateNearReviewControls();pollVisual();await api("/api/similarity/start",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({threshold:Number($("threshold").value)})});pollSimilarity()}catch(e){alert(e.message);$("similarBtn").disabled=false}}
+async function stopSimilarity(){await api("/api/similarity/stop",{method:"POST"});pollSimilarity()}
+async function pollSimilarity(){try{const s=await api("/api/similarity/status");const p=s.total?Math.round(s.processed/s.total*100):0;$("similarityStatus").textContent=`${s.message} · 已分析 ${s.processed}/${s.total}（${p}%）· 候选 ${s.pairs} 对 · 跳过高重复特征桶 ${s.skipped_buckets} 个`;$("similarBar").style.width=p+"%";$("similarBtn").disabled=s.running;$("similarStop").disabled=!s.running;if(s.running)setTimeout(pollSimilarity,1000);else{loadNear();pollVisual()}}catch(e){setTimeout(pollSimilarity,2000)}}
+function miniThumb(x){return `<div class="thumbmini"><img loading="lazy" src="${esc(x.thumb)}"><div>${esc(x.name)}</div><div class="muted">${esc(x.path)}</div></div>`}
+async function loadExact(){try{const d=await api("/api/duplicates/exact?page=1&page_size=30");const el=$("exactResults");el.innerHTML="";if(!d.items.length){el.innerHTML='<div class="empty">没有发现完全重复文件</div>';return}for(const g of d.items){const box=document.createElement("div");box.className="dup-group";const h=document.createElement("div");h.innerHTML=`<strong>${g.count} 个文件内容完全相同</strong><div class="muted">SHA-256：${esc(g.sha256)}</div>`;const row=document.createElement("div");row.className="thumbrow";row.innerHTML=g.items.map(miniThumb).join("");const btn=document.createElement("button");btn.className="secondary";btn.textContent="选中这一组图片";btn.onclick=()=>{g.items.forEach(x=>selectedIds.add(x.id));updateSelection();alert(`已选中 ${g.items.length} 张。可在图片库中创建人工套图组。`)};box.append(h,row,btn);el.append(box)}}catch(e){$("exactResults").textContent=e.message}}
+function nearPairKey(p){return `${Math.min(p.a.id,p.b.id)}:${Math.max(p.a.id,p.b.id)}`}
+function updateNearReviewControls(){
+  $("nearMarkedCount").textContent=`已勾选错误 ${markedNearWrong.size} 对（跨页累计）`;
+  $("saveNearExclusions").disabled=nearShowExcluded||markedNearWrong.size===0;
+  $("saveNearExclusions").textContent=`排除勾选的错误配对（${markedNearWrong.size}）`;
+  $("nearViewToggle").textContent=nearShowExcluded?"返回默认保留候选":`查看已排除误判（${nearExcludedTotal}）`;
+  const requiredPages=Math.max(1,Math.ceil(Math.max(0,nearBaseTotal-nearExcludedTotal)/nearPageSize));
+  const visitedCount=[...nearVisitedPages].filter(p=>p<=requiredPages).length;
+  const allPagesVisited=visitedCount>=requiredPages;
+  $("completeNearReview").disabled=!nearSimilarityReady||nearReviewCompleted||markedNearWrong.size>0||!allPagesVisited;
+  $("nearWorkflowStatus").textContent=!nearSimilarityReady
+    ? "请先计算图片指纹并运行近似图片分析。"
+    : nearReviewCompleted
+      ? "第一阶段已完成。下一步先进行第二阶段元数据分析与预分组。"
+      : markedNearWrong.size>0
+        ? "还有勾选的误判尚未保存；请先点击“排除勾选的错误配对”。"
+        : !allPagesVisited
+          ? `请先浏览所有候选页（已浏览 ${visitedCount}/${requiredPages} 页），再完成本阶段。`
+          : "所有候选页均已浏览；未勾选的配对默认保留，可以完成第一阶段。";
+}
+function updateNearPager(pageCount){
+  $("nearPageLabel").textContent=`第 ${nearPage} / ${pageCount} 页 · 每页 ${nearPageSize} 对`;
+  $("nearFirstPage").disabled=nearPage<=1||nearTotal===0;
+  $("nearPrevPage").disabled=nearPage<=1||nearTotal===0;
+  $("nearNextPage").disabled=nearPage>=pageCount||nearTotal===0;
+  $("nearLastPage").disabled=nearPage>=pageCount||nearTotal===0;
+}
+function goNearPage(target){
+  const pageCount=Math.max(1,Math.ceil(nearTotal/nearPageSize));
+  nearPage=target==='last'?pageCount:Math.max(1,Math.min(pageCount,Number(target)||1));
+  loadNear();
+}
+function changeNearPage(delta){goNearPage(nearPage+delta)}
+function clearNearSelection(){markedNearWrong.clear();updateNearReviewControls();loadNear()}
+function toggleNearExcluded(){nearShowExcluded=!nearShowExcluded;nearPage=1;updateNearReviewControls();loadNear()}
+async function restoreNearPair(a,b){
+  try{
+    await api("/api/duplicates/near/review",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({items:[{image_a:a,image_b:b,exclude:false}]})});
+    await loadNear();
+  }catch(e){alert("恢复配对失败："+e.message)}
+}
+async function saveNearExclusions(){
+  if(!markedNearWrong.size)return;
+  const items=[...markedNearWrong].map(key=>{const [a,b]=key.split(":").map(Number);return {image_a:a,image_b:b,exclude:true}});
+  if(!confirm(`确认排除勾选的 ${items.length} 对错误配对？只排除候选关系，不会删除图片。`))return;
+  const btn=$("saveNearExclusions");btn.disabled=true;
+  try{
+    const result=await api("/api/duplicates/near/review",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({items})});
+    markedNearWrong.clear();
+    alert(`已排除 ${result.excluded} 对误判。${result.missing?`另有 ${result.missing} 对已不在当前候选中。`:``}`);
+    await loadNear();
+  }catch(e){alert("保存审核结果失败："+e.message)}
+  finally{updateNearReviewControls()}
+}
+async function completeNearReview(){
+  if(markedNearWrong.size){alert("还有勾选的误判没有保存，请先排除它们。");return}
+  if(!nearSimilarityReady){alert("请先完成近似图片分析。");return}
+  if(!confirm("确认已浏览本轮全部近似图片候选？未勾选的配对将作为有效相似候选保留。完成后会开放第二阶段元数据分析与预分组。"))return;
+  try{
+    const d=await api("/api/duplicates/near/complete",{method:"POST"});
+    nearReviewCompleted=true;
+    alert(`第一阶段完成：保留 ${d.kept} 对，排除误判 ${d.excluded} 对。`);
+    updateNearReviewControls();pollMetadata();pollVisual();
+  }catch(e){alert(e.message)}
+}
+async function updateVisualGateFromState(s){
+  nearSimilarityReady=!!s.near_similarity_ready;
+  nearReviewCompleted=!!s.near_review_completed;
+  const metadataReady=!!s.metadata_ready;
+  const metadataSessionsBuilt=!!s.metadata_sessions_built;
+  const unlocked=nearSimilarityReady&&nearReviewCompleted&&metadataReady&&metadataSessionsBuilt;
+  $("visualBtn").disabled=!unlocked||s.running;
+  $("visualBtn").textContent=(s.visual_feature_count||0)>0?"重新生成视觉候选（复用已有特征）":"提取视觉特征并检索";
+  $("visualGateNotice").textContent=unlocked
+    ? "第一阶段去重审核和元数据预分组均已完成。视觉检索将优先保留同一元数据批次内的候选，并对缺失/跨批次图片使用更严格的补充阈值。"
+    : !nearSimilarityReady||!nearReviewCompleted
+      ? "请先完成第一阶段的 dHash 相似图片审核和重复副本清理流程。"
+      : !metadataReady
+        ? "请先点击“分析图片附属信息”，完成 EXIF、XMP、IPTC 和文件信息读取。"
+        : "元数据已读取，但尚未生成拍摄批次候选；请设置时间间隔并点击“生成拍摄批次候选”。";
+  updateNearReviewControls();
+}
+async function loadNear(){
+ try{
+  nearPageSize=Number($("nearPageSize").value)||60;
+  const d=await api(`/api/duplicates/near?page=${nearPage}&page_size=${nearPageSize}&show_excluded=${nearShowExcluded}`);
+  nearTotal=d.total;nearBaseTotal=d.base_total;nearExcludedTotal=d.excluded_total;
+  nearSimilarityReady=!!d.similarity_ready;nearReviewCompleted=!!d.review_completed;
+  if(!nearShowExcluded)nearVisitedPages.add(nearPage);
+  const pageCount=Math.max(1,Math.ceil(nearTotal/nearPageSize));
+  if(nearPage>pageCount){nearPage=pageCount;return loadNear()}
+  $("nearReviewSummary").textContent=`候选 ${d.base_total} 对 · 已排除误判 ${d.excluded_total} 对 · 默认保留 ${d.kept_total} 对`;
+  updateNearReviewControls();updateNearPager(pageCount);
+  const el=$("nearResults");el.innerHTML="";
+  if(!d.items.length){
+    el.innerHTML=nearShowExcluded?'<div class="empty">目前没有已排除的误判配对。</div>':d.base_total===0?'<div class="empty">当前没有近似图片候选。先完成指纹计算和近似图片分析。</div>':'<div class="empty">当前没有待保留候选。可以查看已排除误判，或完成本阶段审核。</div>';
+    return;
+  }
+  const summary=document.createElement("div");summary.className="muted";
+  summary.textContent=nearShowExcluded?`已排除的误判：${d.total} 对。可以逐对恢复。`:`第 ${nearPage} 页，共 ${d.total} 对待审核候选。未勾选默认保留；请只勾选判断错误的配对。`;
+  el.append(summary);
+  for(const p of d.items){
+   const box=document.createElement("div");box.className="pair";
+   const head=document.createElement("div");head.className="grouphead";
+   head.innerHTML=`<strong>差异位数：${p.distance}/64</strong><span class="pill">${nearShowExcluded?"已排除误判":"默认保留候选"}</span>`;
+   const images=document.createElement("div");images.className="pairimages";
+   for(const x of [p.a,p.b]){const col=document.createElement("div");const img=document.createElement("img");img.loading="lazy";img.src=x.thumb;img.alt=x.name;const cap=document.createElement("div");cap.className="muted";cap.textContent=x.name+" · "+x.path;col.append(img,cap);images.append(col)}
+   const review=document.createElement("div");review.className="visual-review-row";
+   if(nearShowExcluded){
+    const restore=document.createElement("button");restore.className="secondary";restore.textContent="误排了：恢复为有效候选";restore.onclick=()=>restoreNearPair(p.a.id,p.b.id);review.append(restore);
+   }else{
+    const key=nearPairKey(p);const label=document.createElement("label");const cb=document.createElement("input");cb.type="checkbox";cb.checked=markedNearWrong.has(key);
+    cb.addEventListener("change",()=>{if(cb.checked)markedNearWrong.add(key);else markedNearWrong.delete(key);updateNearReviewControls()});
+    label.append(cb,document.createTextNode("识别错误（排除这对）"));review.append(label);
+   }
+   box.append(head,images,review);el.append(box);
+  }
+ }catch(e){$("nearResults").textContent="加载近似图片候选失败："+e.message}
+}
+
+
+async function startMetadataAnalysis(){
+ if(!confirm("将逐张读取当前图片库的 EXIF、XMP、IPTC 和文件附属信息。不会修改原图；已缓存且文件未变化的记录会跳过。继续吗？"))return;
+ try{$("metadataStart").disabled=true;const d=await api("/api/metadata/start",{method:"POST"});if(d.conflict_groups>0)alert(`另有 ${d.conflict_groups} 个 dHash 重复组存在审核冲突，程序未自动移动它们；这些图片仍会保留在分析范围内。`);pollMetadata()}
+ catch(e){alert(e.message);$("metadataStart").disabled=false}
+}
+async function stopMetadataAnalysis(){await api("/api/metadata/stop",{method:"POST"});pollMetadata()}
+async function pollMetadata(){
+ try{
+  const s=await api("/api/metadata/status");
+  const p=s.total?Math.round(s.processed/s.total*100):0;
+  $("metadataStatus").textContent=`${s.message} · ${s.processed}/${s.total}（${p}%）· 缓存跳过 ${s.cached} · 异常 ${s.errors}`+(s.current?` · 当前：${s.current}`:"");
+  $("metadataBar").style.width=p+"%";$("metadataStart").disabled=s.running||!s.can_start_metadata;$("metadataStop").disabled=!s.running;
+  if(!s.running&&!s.can_start_metadata)$("metadataStatus").textContent += " · " + s.metadata_start_reason;
+  metadataReportReady=!!s.metadata_ready;
+  $("metadataBuild").disabled=s.running||!metadataReportReady;
+  renderMetadataReport(s);
+  if(s.running)setTimeout(pollMetadata,1100);else{await loadMetadataSessions();pollVisual()}
+ }catch(e){$("metadataStatus").textContent="读取元数据状态失败："+e.message;setTimeout(pollMetadata,2000)}
+}
+function renderMetadataReport(s){
+ $("metaAnalyzed").textContent=`${s.analyzed||0}/${s.active_images||0}`;
+ $("metaCapture").textContent=s.with_capture_time||0;$("metaExif").textContent=s.with_exif||0;
+ $("metaXmp").textContent=s.with_xmp||0;$("metaIptc").textContent=s.with_iptc||0;
+ $("metaCamera").textContent=s.with_camera||0;$("metaEmpty").textContent=s.no_metadata||0;$("metaErrors").textContent=s.metadata_errors||0;
+ const missing=Math.max(0,(s.active_images||0)-(s.with_capture_time||0));
+ $("metadataSummary").textContent=`拍摄时间可用 ${s.with_capture_time||0} 张；缺少拍摄时间 ${missing} 张。EXIF/XMP/IPTC 可能同时存在，因此各项数量不要求相加等于图片总数。${s.sessions_built?` 已生成 ${s.session_count||0} 组预分组候选。`:" 尚未生成候选批次。"}`;
+ $("metadataSessionSummary").textContent=s.sessions_built?`已生成 ${s.session_count||0} 组批次候选`:"尚未生成批次候选";
+}
+async function buildMetadataSessions(){
+ const minGap=Number($("metadataMinGap").value),maxGap=Number($("metadataMaxGap").value);
+ if(minGap>maxGap){alert("最短相邻拍摄间隔不能大于最长相邻拍摄间隔。");return}
+ if(!confirm(`按相邻拍摄间隔 ${minGap} 分钟～${maxGap} 分钟生成候选批次？\n\n相邻照片时间差小于最短值或大于最长值时，会断开批次；单组从首张到末张的总跨度也不会超过最长值。共同标题、关键词和子目录只作为弱线索。候选批次不等于同一套写真，也不会移动图片。`))return;
+ try{
+  $("metadataBuild").disabled=true;
+  const d=await api("/api/metadata/sessions/build",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({min_gap_minutes:minGap,max_gap_minutes:maxGap})});
+  metadataPage=1;
+  alert(`已生成 ${d.groups} 组候选：\n时间批次 ${d.time_batches} 组\n共同标题 ${d.title_groups} 组\n共同关键词 ${d.keyword_groups} 组\n同一子目录 ${d.folder_groups} 组\n\n这些是拍摄/来源线索，不是最终套图分组。`);
+  await pollMetadata();await loadMetadataSessions();await pollVisual();
+ }catch(e){alert(e.message)}finally{$("metadataBuild").disabled=false}
+}
+function updateMetadataPager(){
+ const pages=Math.max(1,Math.ceil(metadataTotal/metadataPageSize));
+ $("metaPageLabel").textContent=`第 ${metadataPage}/${pages} 页 · 每页 ${metadataPageSize} 组 · 共 ${metadataTotal} 组`;
+ $("metaFirst").disabled=metadataPage<=1||metadataTotal===0;$("metaPrev").disabled=metadataPage<=1||metadataTotal===0;
+ $("metaNext").disabled=metadataPage>=pages||metadataTotal===0;$("metaLast").disabled=metadataPage>=pages||metadataTotal===0;
+}
+function goMetadataPage(target){const pages=Math.max(1,Math.ceil(metadataTotal/metadataPageSize));metadataPage=target==='last'?pages:Math.max(1,Math.min(pages,Number(target)||1));loadMetadataSessions()}
+function changeMetadataPage(delta){goMetadataPage(metadataPage+delta)}
+async function loadMetadataSessions(){
+ try{
+  const kind=$("metadataKind").value;
+  const d=await api(`/api/metadata/sessions?page=${metadataPage}&page_size=${metadataPageSize}&kind=${encodeURIComponent(kind)}`);
+  metadataTotal=d.total;updateMetadataPager();
+  const el=$("metadataSessions");el.innerHTML="";
+  if(!d.items.length){el.innerHTML='<div class="empty">暂无此类型候选。先分析元数据，再点击“生成拍摄批次候选”。</div>';return}
+  for(const g of d.items){
+   const card=document.createElement("div");card.className="cleanup-card";
+   const head=document.createElement("div");head.className="grouphead";
+   const title=document.createElement("strong");title.textContent=`${g.label} · ${g.member_count} 张`;
+   const badge=document.createElement("span");badge.className="pill";badge.textContent=g.confidence;
+   head.append(title,badge);card.append(head);
+   const reasons=document.createElement("div");reasons.className="muted";reasons.textContent=(g.reasons||[]).join("；");card.append(reasons);
+   const thumbs=document.createElement("div");thumbs.className="thumbrow";
+   for(const x of g.members){const mini=document.createElement("div");mini.className="thumbmini";const img=document.createElement("img");img.loading="lazy";img.src=x.thumb;img.alt=x.name;const cap=document.createElement("div");cap.textContent=x.name;mini.append(img,cap);thumbs.append(mini)}
+   card.append(thumbs);
+   const more=document.createElement("div");more.className="grouphead";
+   const note=document.createElement("span");note.className="muted";note.textContent="只展示部分预览；批次成员可展开查看。";
+   const btn=document.createElement("button");btn.className="secondary";btn.textContent="查看全部成员";btn.onclick=()=>loadMetadataSessionDetail(g.id);
+   more.append(note,btn);card.append(more);el.append(card);
+  }
+ }catch(e){$("metadataSessions").textContent="读取预分组候选失败："+e.message}
+}
+async function loadMetadataSessionDetail(sessionId){
+ try{
+  const d=await api(`/api/metadata/sessions/${sessionId}/images?page=1&page_size=120`);
+  const el=$("metadataDetail");el.innerHTML="";
+  const card=document.createElement("div");card.className="cleanup-card";
+  const head=document.createElement("div");head.className="grouphead";
+  const title=document.createElement("strong");title.textContent=`${d.label} · 全部 ${d.total} 张`;
+  const close=document.createElement("button");close.className="secondary";close.textContent="收起";close.onclick=()=>el.innerHTML="";
+  head.append(title,close);card.append(head);
+  const grid=document.createElement("div");grid.className="grid";
+  for(const x of d.items){const item=document.createElement("div");item.className="item";const img=document.createElement("img");img.loading="lazy";img.src=x.thumb;const meta=document.createElement("div");meta.className="meta";meta.textContent=`${x.name}\n${x.width||"?"}×${x.height||"?"} · ${fmtBytes(x.size)}\n${x.path}`;item.append(img,meta);grid.append(item)}
+  card.append(grid);el.append(card);el.scrollIntoView({behavior:"smooth",block:"start"});
+ }catch(e){alert("读取批次成员失败："+e.message)}
+}
+
+async function startVisual(){
+ if(!confirm("将对当前未隔离的图片进行视觉特征检索。已有特征会复用；只有新增或缺失特征的图片才需要加载 DINOv2 模型。继续吗？"))return;
+ try{$("visualBtn").disabled=true;await api("/api/visual/start",{method:"POST"});pollVisual()}catch(e){alert(e.message);pollVisual();}
+}
+async function stopVisual(){await api("/api/visual/stop",{method:"POST"});pollVisual()}
+async function pollVisual(){
+ try{
+  const s=await api("/api/visual/status");
+  const p=s.total?Math.round(s.processed/s.total*100):0;
+  $("visualStatus").textContent=`${s.message} · 阶段：${s.stage} · ${s.processed}/${s.total}（${p}%）· 读取/推理异常 ${s.errors} · 设备 ${s.device}`+(s.current?` · 当前：${s.current}`:"");
+  if(s.visual_pairs_stale)$("visualStatus").textContent+="。重复副本已隔离，当前候选已清空；再次点击检索会复用保留图片的特征重新生成候选。";
+  $("visualBar").style.width=p+"%";updateVisualGateFromState(s);$("visualStop").disabled=!s.running;
+  if(nearSimilarityReady&&nearReviewCompleted&&!s.torch_installed&&!s.running){$("visualStatus").textContent+="。尚未安装 PyTorch，请先运行「安装视觉依赖.bat」。";}
+  if(s.running)setTimeout(pollVisual,1200);else loadVisualPairs();
+ }catch(e){$("visualStatus").textContent="读取视觉任务状态失败："+e.message;setTimeout(pollVisual,2500)}
+}
+function visualPairKey(p){return `${Math.min(p.a.id,p.b.id)}:${Math.max(p.a.id,p.b.id)}`}
+function updateVisualReviewControls(){
+  $("visualMarkedCount").textContent=`已勾选错误 ${markedVisualWrong.size} 对（跨页累计）`;
+  $("saveVisualExclusions").disabled=visualShowExcluded||markedVisualWrong.size===0;
+  $("saveVisualExclusions").textContent=`排除勾选的错误图片对（${markedVisualWrong.size}）`;
+  $("visualViewToggle").textContent=visualShowExcluded?"返回待审核候选":`查看已排除项（${visualExcludedTotal}）`;
+}
+function updateVisualPager(pageCount){
+  $("visualPageLabel").textContent=`第 ${visualPage} / ${pageCount} 页 · 每页 ${visualPageSize} 对`;
+  $("visualFirstPage").disabled=visualPage<=1||visualTotal===0;
+  $("visualPrevPage").disabled=visualPage<=1||visualTotal===0;
+  $("visualNextPage").disabled=visualPage>=pageCount||visualTotal===0;
+  $("visualLastPage").disabled=visualPage>=pageCount||visualTotal===0;
+}
+function goVisualPage(target){
+  const pageCount=Math.max(1,Math.ceil(visualTotal/visualPageSize));
+  visualPage=target==='last'?pageCount:Math.max(1,Math.min(pageCount,Number(target)||1));
+  loadVisualPairs();
+}
+function changeVisualPage(delta){goVisualPage(visualPage+delta)}
+function clearVisualReviewSelection(){markedVisualWrong.clear();updateVisualReviewControls();loadVisualPairs()}
+function toggleVisualExcluded(){
+  visualShowExcluded=!visualShowExcluded;
+  visualPage=1;
+  updateVisualReviewControls();
+  loadVisualPairs();
+}
+async function restoreVisualPair(a,b){
+  try{
+    await api("/api/visual/pairs/review",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({items:[{image_a:a,image_b:b,exclude:false}]})});
+    await loadVisualPairs();
+  }catch(e){alert("恢复候选失败："+e.message)}
+}
+async function saveVisualExclusions(){
+  if(!markedVisualWrong.size)return;
+  const items=[...markedVisualWrong].map(key=>{const [a,b]=key.split(":").map(Number);return {image_a:a,image_b:b,exclude:true}});
+  if(!confirm(`确认将勾选的 ${items.length} 对图片从待审核候选中排除？不会删除图片。`))return;
+  const btn=$("saveVisualExclusions");btn.disabled=true;
+  try{
+    const result=await api("/api/visual/pairs/review",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({items})});
+    markedVisualWrong.clear();
+    visualTotal=Math.max(0,visualTotal-result.excluded);
+    const maxPage=Math.max(1,Math.ceil(visualTotal/visualPageSize));
+    if(visualPage>maxPage)visualPage=maxPage;
+    alert(`已排除 ${result.excluded} 对错误候选。${result.missing?`另有 ${result.missing} 对已不在当前候选结果中。`:``}`);
+    await loadVisualPairs();
+  }catch(e){alert("保存审核结果失败："+e.message)}
+  finally{updateVisualReviewControls()}
+}
+async function loadVisualPairs(){
+ if(!nearSimilarityReady||!nearReviewCompleted){
+  visualTotal=0;visualExcludedTotal=0;
+  $("visualReviewSummary").textContent="第三阶段尚未开放";
+  $("visualMarkedCount").textContent="尚未进入视觉候选审核";
+  $("saveVisualExclusions").disabled=true;
+  $("visualViewToggle").disabled=true;
+  $("visualResults").innerHTML='<div class="empty">请先完成 dHash 去重审核、元数据读取和拍摄批次候选生成。已有 DINOv2 特征会保留。</div>';
+  $("visualPageLabel").textContent="第三阶段尚未开放";
+  $("visualFirstPage").disabled=true;$("visualPrevPage").disabled=true;$("visualNextPage").disabled=true;$("visualLastPage").disabled=true;
+  return;
+ }
+ $("visualViewToggle").disabled=false;
+ try{
+  visualPageSize=Number($("visualPageSize").value)||60;
+  const threshold=Number($("visualThreshold").value);
+  const scope=$("visualScope").value||"all";
+  const d=await api(`/api/visual/pairs?page=${visualPage}&page_size=${visualPageSize}&min_similarity=${threshold}&show_excluded=${visualShowExcluded}&metadata_scope=${scope}`);
+  if(d.stale){
+   visualTotal=0;visualExcludedTotal=0;
+   const note=!d.metadata_ready?"请先完成第二阶段：分析图片附属信息。":!d.metadata_sessions_built?"元数据已读取，请先生成拍摄批次候选。":"元数据预分组已更新，需要重新生成视觉候选。";
+   $("visualReviewSummary").textContent=note;
+   $("visualResults").innerHTML=`<div class="empty">${note} 已有 DINOv2 特征会保留；候选重新生成时优先复用现有特征，不需要重新提取。</div>`;
+   $("visualFirstPage").disabled=true;$("visualPrevPage").disabled=true;$("visualNextPage").disabled=true;$("visualLastPage").disabled=true;
+   $("visualPageLabel").textContent="暂不可审核";
+   return;
+  }
+  visualTotal=d.total;visualExcludedTotal=d.excluded_total;
+  const pageCount=Math.max(1,Math.ceil(visualTotal/visualPageSize));
+  if(visualPage>pageCount){visualPage=pageCount;return loadVisualPairs()}
+  const pendingTotal=Math.max(0,d.base_total-d.excluded_total);
+  $("visualReviewSummary").textContent=`全部候选 ${d.base_total} 对 · 已排除错误 ${d.excluded_total} 对 · 待审核 ${pendingTotal} 对`;
+  updateVisualReviewControls();updateVisualPager(pageCount);
+  const el=$("visualResults");el.innerHTML="";
+  if(!d.items.length){el.innerHTML=visualShowExcluded?'<div class="empty">目前没有已排除的图片对。</div>':'<div class="empty">当前阈值下没有待审核候选。可能尚未计算视觉特征，或所有候选已被排除。</div>';return}
+  const summary=document.createElement("div");summary.className="muted";
+  summary.textContent=visualShowExcluded?`已排除错误候选：${d.total} 对，当前显示第 ${visualPage} 页。`:`待审核候选：${d.total} 对，当前显示第 ${visualPage} 页。未勾选的候选默认保留。`;
+  el.append(summary);
+  for(const p of d.items){
+   const box=document.createElement("div");box.className="pair";
+   const head=document.createElement("div");head.className="grouphead";
+   const scopeLabel={same_batch:"同一元数据候选组",metadata_missing:"元数据不足补充检索",cross_batch_high:"跨批次高相似回查"}[p.metadata_scope]||p.metadata_scope;
+   head.innerHTML=`<strong>视觉相似度：${(p.similarity*100).toFixed(1)}%</strong><span class="pill">${esc(scopeLabel)} · ${visualShowExcluded?"已排除":"默认保留"}</span>`;
+   const images=document.createElement("div");images.className="pairimages";
+   for(const x of [p.a,p.b]){const col=document.createElement("div");const img=document.createElement("img");img.loading="lazy";img.src=x.thumb;img.alt=x.name;const cap=document.createElement("div");cap.className="muted";cap.textContent=x.name+" · "+x.path;col.append(img,cap);images.append(col)}
+   const review=document.createElement("div");review.className="visual-review-row";
+   if(visualShowExcluded){
+    const restore=document.createElement("button");restore.className="secondary";restore.textContent="误排了：恢复为有效候选";restore.onclick=()=>restoreVisualPair(p.a.id,p.b.id);review.append(restore);
+   }else{
+    const key=visualPairKey(p);const label=document.createElement("label");const cb=document.createElement("input");cb.type="checkbox";cb.checked=markedVisualWrong.has(key);
+    cb.addEventListener("change",()=>{if(cb.checked)markedVisualWrong.add(key);else markedVisualWrong.delete(key);updateVisualReviewControls()});
+    label.append(cb,document.createTextNode("识别错误（排除这对）"));review.append(label);
+   }
+   box.append(head,images,review);el.append(box);
+  }
+ }catch(e){$("visualResults").textContent="加载视觉候选失败："+e.message}
+}
+
+async function refreshCleanup(){
+ try{
+  const d=await api("/api/cleanup/status");
+  if(!$ ("quarantineDir").value)$("quarantineDir").value=d.default_quarantine_dir;
+  $("cleanupStats").textContent=`当前保留 ${d.active_images} 张 · 已隔离 ${d.quarantined_images} 张 · dHash 有效配对 ${d.accepted_pairs} 对 · 你排除 ${d.excluded_pairs} 对`;
+  $("cleanupStatus").textContent=d.pending_groups||d.conflict_groups
+   ? `已生成 ${d.pending_groups} 组可清理候选，另有 ${d.conflict_groups} 组存在审核约束冲突；冲突组不会自动移动。`
+   : d.moved_files ? `已隔离 ${d.moved_files} 个文件。可以在下方查看并恢复。`
+   : "尚未生成清理分组。点击按钮会读取现有审核结果，不会重新计算，也不会让你重新勾选。";
+  $("moveDuplicatesBtn").disabled=d.pending_groups===0;
+  if(d.quarantined_images>0)loadQuarantine();
+ }catch(e){$("cleanupStatus").textContent="读取清理状态失败："+e.message}
+}
+async function prepareCleanup(){
+ const btn=$("prepareCleanupBtn");btn.disabled=true;
+ try{
+  const d=await api("/api/cleanup/prepare",{method:"POST"});
+  cleanupPage=1;
+  alert(`已读取你之前的审核结果。\n有效 dHash 配对：${d.accepted_pairs}\n你排除的配对：${d.excluded_pairs}\n生成重复图片组：${d.pending_groups}\n冲突组：${d.conflict_groups}\n\n没有重新计算，也没有重新审核。`);
+  await loadCleanupGroups();await refreshCleanup();await pollMetadata();
+ }catch(e){alert(e.message)}finally{btn.disabled=false}
+}
+function updateCleanupPager(){
+ const pages=Math.max(1,Math.ceil(cleanupTotal/cleanupPageSize));
+ $("cleanupPageLabel").textContent=`第 ${cleanupPage} / ${pages} 页 · 每页 ${cleanupPageSize} 组（共 ${cleanupTotal} 组）`;
+ $("cleanupFirst").disabled=cleanupPage<=1||cleanupTotal===0;$("cleanupPrev").disabled=cleanupPage<=1||cleanupTotal===0;
+ $("cleanupNext").disabled=cleanupPage>=pages||cleanupTotal===0;$("cleanupLast").disabled=cleanupPage>=pages||cleanupTotal===0;
+}
+function goCleanupPage(target){const pages=Math.max(1,Math.ceil(cleanupTotal/cleanupPageSize));cleanupPage=target==='last'?pages:Math.max(1,Math.min(pages,Number(target)||1));loadCleanupGroups()}
+function changeCleanupPage(delta){goCleanupPage(cleanupPage+delta)}
+async function setCleanupKeep(groupId,imageId){
+ try{await api("/api/cleanup/keep",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({cluster_id:groupId,keep_image_id:imageId})});await loadCleanupGroups();}
+ catch(e){alert("保存保留图片失败："+e.message);loadCleanupGroups()}
+}
+async function loadCleanupGroups(){
+ try{
+  const d=await api(`/api/cleanup/groups?page=${cleanupPage}&page_size=${cleanupPageSize}`);
+  cleanupTotal=d.total;cleanupGroups=d.items;updateCleanupPager();
+  const el=$("cleanupGroups");el.innerHTML="";
+  if(!d.items.length){el.innerHTML='<div class="empty">目前没有待处理的重复图片组。先点击“根据现有审核结果生成重复图片组”。</div>';return}
+  let moveCount=0,conflictCount=0;
+  for(const g of d.items){
+   moveCount+=g.status==='conflict'?0:g.move_count;conflictCount+=g.status==='conflict'?1:0;
+   const card=document.createElement("div");card.className="cleanup-card"+(g.status==='conflict'?" conflict":"");
+   const head=document.createElement("div");head.className="grouphead";
+   const title=document.createElement("strong");title.textContent=`重复组 #${g.id} · ${g.members.length} 张图片 · ${g.status==='conflict'?'存在冲突，暂不移动':`预计隔离 ${g.move_count} 张`}`;
+   const reason=document.createElement("span");reason.className="pill";reason.textContent=g.recommendation_reason;
+   head.append(title,reason);card.append(head);
+   if(g.conflict_reason){const note=document.createElement("div");note.className="notice";note.textContent=g.conflict_reason;card.append(note)}
+   for(const x of g.members){
+    const member=document.createElement("div");member.className="cleanup-member";
+    const img=document.createElement("img");img.loading="lazy";img.src=x.thumb;img.alt=x.name;
+    const details=document.createElement("div");details.className="details";
+    const exifCount=Object.keys(x.exif||{}).length;
+    const name=document.createElement("strong");name.textContent=x.name;
+    const line=document.createElement("div");line.className="muted";line.textContent=`${x.width||'未知'} × ${x.height||'未知'} · ${fmtBytes(x.size)} · ${x.ext} · EXIF ${exifCount} 项`;
+    const path=document.createElement("div");path.className="muted";path.textContent=x.path;
+    details.append(name,line,path);
+    const pick=document.createElement("label");const radio=document.createElement("input");radio.type="radio";radio.name=`keep_${g.id}`;radio.checked=Number(g.keep_image_id)===Number(x.id);radio.disabled=g.status==='conflict'||x.status==='quarantined';radio.addEventListener("change",()=>setCleanupKeep(g.id,x.id));
+    const text=document.createElement("span");text.textContent=x.status==='quarantined'?"已在隔离区":(radio.checked?"保留（本组留下）":"将移入隔离区");
+    if(Number(g.recommended_keep_id)===Number(x.id)){const tag=document.createElement("span");tag.className="pill";tag.textContent="程序推荐";pick.append(radio,text,tag)}else pick.append(radio,text);
+    details.append(pick);member.append(img,details);card.append(member);
+   }
+   el.append(card);
+  }
+  $("cleanupStatus").textContent=`本页预计隔离 ${moveCount} 张副本；本页冲突组 ${conflictCount} 组。建议保留项由分辨率、EXIF 字段数量和文件大小综合推荐，你可以逐组更改。`;
+ }catch(e){$("cleanupGroups").textContent="读取重复图片组失败："+e.message}
+}
+async function moveDuplicates(){
+ const dest=$("quarantineDir").value.trim();if(!dest){alert("请填写隔离目录");return}
+ const status=await api("/api/cleanup/status");
+ if(!status.pending_groups){alert("没有可移动的无冲突重复图片组。存在冲突的组需要单独检查。");return}
+ const expected=status.pending_groups;const skipped=status.conflict_groups;
+ if(!confirm(`即将把每个无冲突重复组中“未选为保留”的图片移动到隔离目录。\n\n可处理组：${expected}\n冲突组（跳过）：${skipped}\n\n原图不会永久删除；跨磁盘移动会先校验 SHA-256；操作可恢复。\n\n目标目录：${dest}\n\n确认开始移动？`))return;
+ const btn=$("moveDuplicatesBtn");btn.disabled=true;
+ try{
+  const d=await api("/api/cleanup/move",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({quarantine_dir:dest})});
+  let msg=`已移动 ${d.moved_files} 张副本，完成 ${d.moved_groups} 组。`;
+  if(d.skipped_conflict_groups)msg+=`\n跳过冲突组：${d.skipped_conflict_groups} 组。`;
+  if(d.errors?.length)msg+=`\n发生问题：\n${d.errors.slice(0,8).join("\n")}`;
+  alert(msg);
+  await loadSummary();await loadImages();await loadCleanupGroups();await refreshCleanup();await loadQuarantine();await pollMetadata();await pollVisual();await loadVisualPairs();
+ }catch(e){alert("移动失败："+e.message)}finally{btn.disabled=false;refreshCleanup()}
+}
+async function loadQuarantine(){
+ try{
+  const d=await api("/api/cleanup/quarantine?page=1&page_size=100");const el=$("quarantineList");el.innerHTML="";
+  if(!d.items.length){el.innerHTML='<div class="empty">尚无隔离文件。</div>';return}
+  for(const x of d.items){const card=document.createElement("div");card.className="cleanup-card";const top=document.createElement("div");top.className="grouphead";const label=document.createElement("div");label.innerHTML=`<strong>${esc(x.name)}</strong><div class="muted">${esc(x.width||'未知')} × ${esc(x.height||'未知')} · ${fmtBytes(x.size)} · 隔离时间 ${new Date((x.moved_at||0)*1000).toLocaleString()}</div><div class="muted">原位置：${esc(x.original_path)}</div><div class="muted">隔离位置：${esc(x.quarantine_path)}</div>`;const btn=document.createElement("button");btn.className="secondary";btn.textContent="恢复到原位置";btn.onclick=()=>restoreQuarantined(x.image_id);top.append(label,btn);card.append(top);el.append(card)}
+ }catch(e){$("quarantineList").textContent="读取隔离记录失败："+e.message}
+}
+async function restoreQuarantined(imageId){
+ if(!confirm("确认把这张图片从隔离区恢复到原始路径？如果原位置已有同名文件，程序会拒绝覆盖。"))return;
+ try{const d=await api(`/api/cleanup/restore/${imageId}`,{method:"POST"});alert("已恢复："+d.restored_path);await loadSummary();await loadImages();await refreshCleanup();await loadQuarantine();await pollMetadata();await pollVisual();}
+ catch(e){alert("恢复失败："+e.message)}
+}
+async function generatePhotoSetCandidates(){
+ if(!confirm("将根据已生成的元数据批次建立不重叠的套图候选。优先使用拍摄时间批次；共同标题、关键词和目录只作为补充线索。不会自动确认套图，也不会移动或修改任何图片。继续吗？"))return;
+ const btn=$("generateSetCandidates");btn.disabled=true;
+ try{
+  const d=await api("/api/photo-set-candidates/generate",{method:"POST"});
+  setCandidatePage=1;$('setCandidateStatus').value='pending';
+  alert(`已生成 ${d.created_groups} 个套图候选：\n拍摄时间批次 ${d.created.time_batch||0} 组\n共同标题 ${d.created.shared_title||0} 组\n共同关键词 ${d.created.shared_keyword||0} 组\n同一子目录 ${d.created.folder_hint||0} 组\n\n涉及图片 ${d.members_added} 张\n仍未分配 ${d.unassigned_images} 张\n\n候选组之间不会重复包含同一张图片。`);
+  await loadPhotoSetCandidates();
+ }catch(e){alert(e.message)}finally{btn.disabled=false}
+}
+function updateSetCandidatePager(){
+ const pages=Math.max(1,Math.ceil(setCandidateTotal/setCandidatePageSize));
+ $("setCandidatePageLabel").textContent=`第 ${setCandidatePage}/${pages} 页 · 每页 ${setCandidatePageSize} 组 · 共 ${setCandidateTotal} 组`;
+ $("setCandidateFirst").disabled=setCandidatePage<=1||setCandidateTotal===0;
+ $("setCandidatePrev").disabled=setCandidatePage<=1||setCandidateTotal===0;
+ $("setCandidateNext").disabled=setCandidatePage>=pages||setCandidateTotal===0;
+ $("setCandidateLast").disabled=setCandidatePage>=pages||setCandidateTotal===0;
+}
+function goSetCandidatePage(target){const pages=Math.max(1,Math.ceil(setCandidateTotal/setCandidatePageSize));setCandidatePage=target==='last'?pages:Math.max(1,Math.min(pages,Number(target)||1));loadPhotoSetCandidates()}
+function changeSetCandidatePage(delta){goSetCandidatePage(setCandidatePage+delta)}
+async function loadPhotoSetCandidates(){
+ try{
+  const status=$("setCandidateStatus").value||"pending";
+  const d=await api(`/api/photo-set-candidates?page=${setCandidatePage}&page_size=${setCandidatePageSize}&status=${status}`);
+  setCandidateTotal=d.total;
+  const maxPages=Math.max(1,Math.ceil(setCandidateTotal/setCandidatePageSize));
+  if(setCandidatePage>maxPages){setCandidatePage=maxPages;return loadPhotoSetCandidates()}
+  updateSetCandidatePager();
+  const counts=d.counts||{};
+  $("setCandidateSummary").textContent=status==="small"
+   ? `5 张及以内待审核：${d.total} 组 · 总待审核 ${counts.pending||0} 组`
+   : status==="large"
+    ? `多于 5 张待审核：${d.total} 组 · 总待审核 ${counts.pending||0} 组`
+    : `待审核 ${counts.pending||0} · 其中 5 张及以内 ${counts.pending_small||0} 组 · 多于 5 张 ${counts.pending_large||0} 组 · 已确认 ${counts.confirmed||0} · 跳过 ${counts.skipped||0} · 已判定非套图 ${counts.rejected||0} · 已并入其他组 ${counts.merged||0}`;
+  const el=$("setCandidateList");el.innerHTML="";
+  if(!d.items.length){el.innerHTML='<div class="empty">当前筛选下没有套图候选。请检查元数据批次是否已生成，或切换候选状态。</div>';return}
+  for(const c of d.items){
+   const card=document.createElement("div");card.className="set-candidate-card";
+   const head=document.createElement("div");head.className="grouphead";
+   candidateMetaMap.set(c.id,c);
+   const title=document.createElement("strong");title.textContent=`${c.name} · ${c.member_count} 张`;
+   const badge=document.createElement("span");badge.className="pill";
+   const st={pending:"待审核",confirmed:"已确认套图",rejected:"已判定非套图",skipped:"暂时跳过",merged:"已合并到其他组",undone:"已撤销的拆分组"}[c.status]||c.status;
+   badge.textContent=`${c.source_kind_label} · ${c.confidence} · ${st}`;head.append(title,badge);card.append(head);
+   if(c.status==='pending'){
+    const mergeLabel=document.createElement("label");mergeLabel.className="candidate-merge-select";
+    const mergeCb=document.createElement("input");mergeCb.type="checkbox";mergeCb.checked=selectedCandidateIds.has(c.id);
+    mergeCb.addEventListener("change",()=>{mergeCb.checked?selectedCandidateIds.add(c.id):selectedCandidateIds.delete(c.id);updateCandidateMergeControls()});
+    mergeLabel.append(mergeCb,document.createTextNode("选择此候选组参与合并"));card.append(mergeLabel);
+   }
+   if(c.parent_id){const parent=document.createElement("div");parent.className="muted";parent.textContent=`由候选组 #${c.parent_id} 人工拆分`;card.append(parent)}
+   const source=document.createElement("div");source.className="muted";source.textContent=c.source_label||"人工拆分候选";card.append(source);
+   if(c.reasons?.length){const reason=document.createElement("div");reason.className="muted";reason.textContent=c.reasons.join("；");card.append(reason)}
+   const visual=document.createElement("div");visual.className="muted";
+   visual.textContent=c.visual_stats_stale?"视觉配对统计已过期；请在当前元数据批次下刷新视觉候选。":c.visual_pair_count?`DINOv2 组内关联 ${c.visual_pair_count} 对 · 平均相似度 ${(c.visual_avg_similarity*100).toFixed(1)}%（仅作参考）`:"暂未发现该候选组内部的 DINOv2 近邻配对（不代表不同套图）。";
+   card.append(visual);
+   const thumbs=document.createElement("div");thumbs.className="candidate-preview";
+   for(const x of c.preview){const mini=document.createElement("div");mini.style.cssText="width:104px;flex:0 0 104px;font-size:11px;overflow-wrap:anywhere";const img=document.createElement("img");img.loading="lazy";img.src=x.thumb;img.alt=x.name;const cap=document.createElement("div");cap.textContent=x.name;mini.append(img,cap);thumbs.append(mini)}
+   card.append(thumbs);
+   const actions=document.createElement("div");actions.className="set-candidate-actions";
+   const open=document.createElement("button");open.className="secondary";open.textContent="查看整组并审核";open.onclick=()=>openSetCandidate(c.id);
+   actions.append(open);
+   if(c.status==='confirmed'&&c.confirmed_group_id){const link=document.createElement("span");link.className="muted";link.textContent=`已建立人工套图组 #${c.confirmed_group_id}`;actions.append(link)}
+   card.append(actions);el.append(card);
+  }
+ }catch(e){$("setCandidateList").textContent="读取套图候选失败："+e.message}
+}
+function updateCandidateMergeControls(){
+ const count=selectedCandidateIds.size;
+ $("candidateMergeSelectionCount").textContent=`已选 ${count} 组`;
+ $("mergeCandidatesBtn").disabled=count<2;
+}
+function clearCandidateSelection(){selectedCandidateIds.clear();document.querySelectorAll(".candidate-merge-select input").forEach(x=>x.checked=false);updateCandidateMergeControls()}
+async function mergeSelectedPhotoSetCandidates(){
+ const ids=[...selectedCandidateIds];if(ids.length<2)return;
+ const metas=ids.map(id=>candidateMetaMap.get(id)).filter(Boolean);
+ if(metas.length!==ids.length){alert("部分候选组信息尚未载入，请刷新列表后重试。");return}
+ const ordered=metas.slice().sort((a,b)=>b.member_count-a.member_count);
+ const target=ordered[0];
+ const names=metas.map(x=>`「${x.name}」(${x.member_count}张)`).join("、");
+ if(!confirm(`准备合并以下 ${ids.length} 个候选组：\n${names}\n\n将保留图片最多的「${target.name}」作为主组，其余成员加入主组。不会移动原图，可以撤销。继续吗？`))return;
+ const name=prompt("合并后的候选组名称：",target.name);if(name===null)return;
+ try{
+  const d=await api("/api/photo-set-candidates/merge",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({candidate_ids:ids,target_id:target.id,name})});
+  alert(`合并成功：${d.merged_group_count} 组合为 1 组，共 ${d.member_count} 张图片。${d.duplicate_members_removed?`自动去除了重复成员 ${d.duplicate_members_removed} 张。`:""}`);
+  clearCandidateSelection();await loadPhotoSetCandidates();await loadCandidateHistory();await loadCandidateMergeSuggestions();
+ }catch(e){alert(e.message)}
+}
+async function loadCandidateMergeSuggestions(){
+ const el=$("candidateMergeSuggestions");if(!el)return;el.innerHTML='<div class="empty">正在分析不同候选组之间的视觉关联……</div>';
+ try{
+  const d=await api("/api/photo-set-candidate-merge-suggestions?limit=40&min_similarity=0.80");el.innerHTML="";
+  if(d.stale){el.textContent=d.message;return}
+  if(!d.items.length){el.textContent="暂时没有达到提示条件的跨组视觉关联。";return}
+  for(const x of d.items){
+   candidateMetaMap.set(x.candidate_a.id,x.candidate_a);candidateMetaMap.set(x.candidate_b.id,x.candidate_b);
+   const card=document.createElement("div");card.className="merge-suggestion";
+   const title=document.createElement("strong");title.textContent=`${x.candidate_a.name}（${x.candidate_a.member_count}张） ↔ ${x.candidate_b.name}（${x.candidate_b.member_count}张）`;
+   const detail=document.createElement("div");detail.className="muted";detail.textContent=`跨组视觉近邻 ${x.cross_pair_count} 对 · 平均相似度 ${(x.avg_similarity*100).toFixed(1)}% · 最高 ${(x.max_similarity*100).toFixed(1)}% · ${x.reason}`;
+   const matchTitle=document.createElement("div");matchTitle.className="cross-match-title";matchTitle.textContent="实际匹配到的图片对（左、右分别来自两个候选组）";
+   const matchList=document.createElement("div");matchList.className="cross-match-list";
+   for(const pair of (x.cross_pairs||[])){
+    const match=document.createElement("div");match.className="cross-match-pair";
+    const score=document.createElement("div");score.className="cross-match-score";score.textContent=`视觉相似度 ${(pair.similarity*100).toFixed(1)}%`;match.append(score);
+    for(const imageInfo of [pair.a,pair.b]){
+     const side=document.createElement("div");side.className="cross-match-side";
+     const img=document.createElement("img");img.loading="lazy";img.src=imageInfo.thumb;img.alt=imageInfo.name;img.title=imageInfo.path;
+     const cap=document.createElement("div");cap.className="muted";cap.textContent=imageInfo.name;
+     side.append(img,cap);match.append(side);
+    }
+    matchList.append(match);
+   }
+   if(!(x.cross_pairs||[]).length){const empty=document.createElement("div");empty.className="muted";empty.textContent="没有可展示的具体匹配图片对；请以候选组预览为准。";matchList.append(empty)}
+   const actions=document.createElement("div");actions.className="set-candidate-actions";
+   const pick=document.createElement("button");pick.className="secondary";pick.textContent="选择这两组";pick.onclick=()=>{selectedCandidateIds.add(x.candidate_a.id);selectedCandidateIds.add(x.candidate_b.id);updateCandidateMergeControls();loadPhotoSetCandidates();$("mergeCandidatesBtn").scrollIntoView({behavior:"smooth",block:"center"})};
+   actions.append(pick);card.append(title,detail,matchTitle,matchList,actions);el.append(card);
+  }
+ }catch(e){el.textContent="读取跨组关联失败："+e.message}
+}
+async function loadCandidateHistory(){
+ try{
+  const d=await api("/api/photo-set-candidate-history?limit=10");candidateHistoryCache=d.items||[];
+  const latest=candidateHistoryCache.find(x=>!x.undone_at);
+  $("undoCandidateActionBtn").disabled=!latest||!latest.undo_possible;
+  $("candidateHistoryStatus").textContent=latest?`${latest.description} · ${new Date(latest.created_at*1000).toLocaleString()} · ${latest.reason}`:"暂无可撤销操作";
+ }catch(e){$("candidateHistoryStatus").textContent="读取操作记录失败："+e.message}
+}
+async function undoLatestCandidateAction(){
+ const latest=candidateHistoryCache.find(x=>!x.undone_at&&x.undo_possible);if(!latest)return;
+ if(!confirm(`确定撤销最近一次${latest.description}？相关候选组和成员关系将恢复到操作前。`))return;
+ try{const d=await api(`/api/photo-set-candidates/history/${latest.id}/undo`,{method:"POST"});alert(d.message);await loadPhotoSetCandidates();await loadCandidateHistory();await loadCandidateMergeSuggestions()}
+ catch(e){alert(e.message);await loadCandidateHistory()}
+}
+async function openSetCandidate(id){activeSetCandidateId=id;setCandidateDetailPage=1;selectedSetCandidateImages.clear();lastCandidateSplitNotice="";await loadSetCandidateDetail()}
+
+function goSetCandidateDetailPage(delta){const pages=Math.max(1,Math.ceil(setCandidateDetailTotal/setCandidateDetailPageSize));setCandidateDetailPage=Math.max(1,Math.min(pages,setCandidateDetailPage+delta));loadSetCandidateDetail()}
+async function loadSetCandidateDetail(){
+ if(!activeSetCandidateId)return;
+ try{
+  const d=await api(`/api/photo-set-candidates/${activeSetCandidateId}?page=${setCandidateDetailPage}&page_size=${setCandidateDetailPageSize}`);
+  setCandidateDetailTotal=d.total;
+  const maxPages=Math.max(1,Math.ceil(setCandidateDetailTotal/setCandidateDetailPageSize));
+  if(setCandidateDetailPage>maxPages){setCandidateDetailPage=maxPages;return loadSetCandidateDetail()}
+  const c=d.candidate;const el=$("setCandidateDetail");el.innerHTML="";
+  const card=document.createElement("div");card.className="cleanup-card";
+  const head=document.createElement("div");head.className="grouphead";
+  const title=document.createElement("strong");title.textContent=`审核：${c.name} · ${d.total} 张`;
+  const close=document.createElement("button");close.className="secondary";close.textContent="关闭审核面板";close.onclick=()=>{activeSetCandidateId=null;selectedSetCandidateImages.clear();el.innerHTML=""};head.append(title,close);card.append(head);
+  const intro=document.createElement("div");intro.className="notice";intro.textContent=`来源：${c.source_kind_label}；${c.source_label}。${c.confidence}。请重点检查是否存在换装：同一套服装的照片留在一起，不同服装的照片应拆成独立候选。勾选需要拆出的照片，勾选状态会跨页保留。`;card.append(intro);
+  const control=document.createElement("div");control.className="set-candidate-actions";
+  const selected=document.createElement("span");selected.className="pill";selected.textContent=`已选 ${selectedSetCandidateImages.size} 张准备拆出`;
+  if(c.status==='pending'){
+   const split=document.createElement("button");split.id="splitSelectedCandidateBtn";split.className="secondary";split.textContent="将勾选图片拆成新候选组（可重复拆分）";split.disabled=splitCandidateRequestInProgress||selectedSetCandidateImages.size===0;
+   split.onclick=async()=>{await splitSetCandidate(c.id,c.name)};
+   const confirmBtn=document.createElement("button");confirmBtn.textContent="确认剩余图片为一套写真";confirmBtn.disabled=d.total===0;confirmBtn.onclick=()=>confirmSetCandidate(c.id,c.name);
+   const reject=document.createElement("button");reject.className="danger";reject.textContent="这组不构成一套写真";reject.onclick=()=>rejectSetCandidate(c.id);
+   const skip=document.createElement("button");skip.className="secondary";skip.textContent="暂时跳过";skip.onclick=async()=>{await api(`/api/photo-set-candidates/${c.id}/skip`,{method:"POST"});activeSetCandidateId=null;selectedSetCandidateImages.clear();$("setCandidateDetail").innerHTML="";loadPhotoSetCandidates()};
+   control.append(selected,split,confirmBtn,reject,skip);
+  }else if(c.status==='skipped'){
+   const resume=document.createElement("button");resume.textContent="恢复待审核";resume.onclick=async()=>{await api(`/api/photo-set-candidates/${c.id}/resume`,{method:"POST"});loadSetCandidateDetail();loadPhotoSetCandidates()};
+   control.append(document.createTextNode("该候选已暂时跳过。"),resume);
+  }else{
+   control.append(document.createTextNode(c.status==='confirmed'?`已建立人工套图组 #${c.confirmed_group_id||''}`:"该候选已退回，不会删除或移动图片。"));
+  }
+  card.append(control);
+  if(lastCandidateSplitNotice){const note=document.createElement("div");note.className="notice";note.textContent=lastCandidateSplitNotice;card.append(note)}
+  const grid=document.createElement("div");grid.className="grid";
+  for(const x of d.items){
+   const item=document.createElement("div");item.className="set-candidate-member";
+   const img=document.createElement("img");img.loading="lazy";img.src=x.thumb;img.alt=x.name;
+   const name=document.createElement("div");name.className="name";name.textContent=x.name;
+   const detail=document.createElement("div");detail.className="muted";detail.textContent=[x.capture_time,x.camera_model,x.width&&x.height?`${x.width}×${x.height}`:"",fmtBytes(x.size)].filter(Boolean).join(" · ");
+   const visualHint=document.createElement("div");visualHint.className="muted";
+   visualHint.textContent=x.visual_stats_stale?"视觉关系统计已过期":x.visual_degree?`组内视觉近邻 ${x.visual_degree} 对 · 平均 ${(x.visual_avg_similarity*100).toFixed(1)}%`:"没有明显组内视觉近邻（建议人工检查）";
+   const path=document.createElement("div");path.className="muted";path.textContent=x.path;
+   const label=document.createElement("label");const cb=document.createElement("input");cb.type="checkbox";cb.checked=selectedSetCandidateImages.has(x.id);cb.disabled=c.status!=='pending';
+   cb.addEventListener("change",()=>{cb.checked?selectedSetCandidateImages.add(x.id):selectedSetCandidateImages.delete(x.id);selected.textContent=`已选 ${selectedSetCandidateImages.size} 张准备拆出`;split.disabled=splitCandidateRequestInProgress||c.status!=='pending'||selectedSetCandidateImages.size===0});
+   label.append(cb,document.createTextNode("这是另一套服装 / 应拆出"));item.append(img,name,detail,visualHint,path,label);grid.append(item);
+  }
+  card.append(grid);
+  const pager=document.createElement("div");pager.className="visual-pager";
+  const prev=document.createElement("button");prev.className="secondary";prev.textContent="上一页";prev.disabled=setCandidateDetailPage<=1;prev.onclick=()=>goSetCandidateDetailPage(-1);
+  const label=document.createElement("span");label.className="muted";label.textContent=`第 ${setCandidateDetailPage}/${Math.max(1,Math.ceil(d.total/setCandidateDetailPageSize))} 页 · 共 ${d.total} 张`;
+  const next=document.createElement("button");next.className="secondary";next.textContent="下一页";next.disabled=setCandidateDetailPage>=Math.max(1,Math.ceil(d.total/setCandidateDetailPageSize));next.onclick=()=>goSetCandidateDetailPage(1);
+  pager.append(prev,label,next);card.append(pager);el.append(card);el.scrollIntoView({behavior:"smooth",block:"start"});
+ }catch(e){$("setCandidateDetail").textContent="读取候选组成员失败："+e.message}
+}
+async function splitSetCandidate(id,baseName){
+ if(splitCandidateRequestInProgress)return;
+ const ids=[...selectedSetCandidateImages];if(!ids.length){alert("请先勾选本次要拆出的图片。拆分一次后，可以重新勾选另一批并再次拆分。");return}
+ const name=prompt("给本次拆出的服装/套图候选起一个临时名称：",`${baseName} - 另一套服装`);if(name===null)return;
+ splitCandidateRequestInProgress=true;
+ const actionButton=$("splitSelectedCandidateBtn");if(actionButton){actionButton.disabled=true;actionButton.textContent="正在拆分……"}
+ try{
+  const d=await api(`/api/photo-set-candidates/${id}/split`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image_ids:ids,name})});
+  selectedSetCandidateImages.clear();
+  lastCandidateSplitNotice=`上一次已拆出 ${d.split_count} 张，当前原候选还剩 ${d.remaining_count} 张。还可以继续勾选另一批图片，再次拆分；每次拆分都会单独记录，可撤销。`;
+  splitCandidateRequestInProgress=false;
+  alert(`已拆出 ${d.split_count} 张图片；原候选剩余 ${d.remaining_count} 张。若还要拆分另一套服装，请重新勾选图片后再次点击拆分按钮。`);
+  await loadSetCandidateDetail();await loadPhotoSetCandidates();await loadCandidateHistory();
+ }catch(e){
+  splitCandidateRequestInProgress=false;
+  const currentButton=$("splitSelectedCandidateBtn");if(currentButton){currentButton.disabled=selectedSetCandidateImages.size===0;currentButton.textContent="将勾选图片拆成新候选组（可重复拆分）"}
+  alert(e.message);
+ }
+}
+async function confirmSetCandidate(id,defaultName){
+ const name=prompt("确认这组照片属于同一套服装，请填写套图名称：",defaultName);if(name===null)return;
+ if(!confirm(`将 ${defaultName} 确认为一套写真，共同归入人工套图组。后续仍可手动调整成员；不会移动或修改原图。继续吗？`))return;
+ try{const d=await api(`/api/photo-set-candidates/${id}/confirm`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name})});
+  alert(`已确认套图「${d.name}」，共 ${d.count} 张。`);selectedSetCandidateImages.clear();activeSetCandidateId=null;$("setCandidateDetail").innerHTML="";await loadPhotoSetCandidates();await loadGroups();await loadSummary();
+ }catch(e){alert(e.message)}
+}
+async function rejectSetCandidate(id){
+ if(!confirm("确认这组图片不构成一套写真？这只会退回候选关系，不会删除或移动任何照片。"))return;
+ try{const d=await api(`/api/photo-set-candidates/${id}/reject`,{method:"POST"});alert(`已退回图片库，释放 ${d.released} 张图片。`);activeSetCandidateId=null;selectedSetCandidateImages.clear();$("setCandidateDetail").innerHTML="";await loadPhotoSetCandidates()}
+ catch(e){alert(e.message)}
+}
+
+async function loadOutfitTaxonomy(){
+ try{
+  const d=await api("/api/outfit/taxonomy");outfitTaxonomy=d.types||[];
+  const view=$("outfitTaxonomyView");view.innerHTML="";
+  for(const t of outfitTaxonomy){const line=document.createElement("div");line.className="muted";line.style.margin="4px 0";line.textContent=`${t.name}：${(t.styles||[]).map(x=>x.name).join("、")}`;view.append(line)}
+  if(!outfitTaxonomy.length)view.textContent="暂无服装类型";
+  refreshOutfitTypeSelect();
+ }catch(e){$("outfitTaxonomyView").textContent="读取分类体系失败："+e.message}
+}
+function refreshOutfitTypeSelect(selectedId=null){
+ const select=$("outfitTypeSelect");if(!select)return;
+ select.innerHTML='<option value="">请选择服装类型</option>'+outfitTaxonomy.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join("");
+ if(selectedId!==null)select.value=String(selectedId);
+ refreshOutfitStyleSelect();
+}
+function refreshOutfitStyleSelect(selectedId=null){
+ const typeId=Number($("outfitTypeSelect")?.value||0);const select=$("outfitStyleSelect");if(!select)return;
+ const type=outfitTaxonomy.find(t=>t.id===typeId);const styles=type?.styles||[];
+ select.innerHTML='<option value="">未细分 / 暂不确定</option>'+styles.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join("");
+ if(selectedId!==null)select.value=String(selectedId);
+}
+async function addOutfitType(){
+ const name=prompt("输入新的服装类型名称：");if(name===null||!name.trim())return;
+ try{await api("/api/outfit/taxonomy/types",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:name.trim()})});await loadOutfitTaxonomy();alert("服装类型已添加")}
+ catch(e){alert(e.message)}
+}
+async function addOutfitStyle(){
+ const typeId=Number($("outfitTypeSelect")?.value||0);if(!typeId){alert("请先打开一个套图详情，并在服装类型中选择所属类型");return}
+ const name=prompt("输入这个服装类型下的具体款式：");if(name===null||!name.trim())return;
+ try{await api("/api/outfit/taxonomy/styles",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type_id:typeId,name:name.trim()})});await loadOutfitTaxonomy();refreshOutfitTypeSelect(typeId);alert("具体款式已添加")}
+ catch(e){alert(e.message)}
+}
+function updateOutfitModelResourceHint(){
+ const model=$("outfitOllamaModel").value;
+ const batch=Number($("outfitOllamaBatchSize").value||3);
+ const ctx=Number($("outfitOllamaNumCtx").value||8192);
+ const hint=$("outfitModelResourceHint");
+ if(!hint)return;
+ if(model==="qwen2.5vl:7b"){
+  hint.textContent=`当前选择 Qwen2.5-VL 7B。该模型在 Ollama 模型库中的量化文件约 6GB；你的显卡报告约 8GB 显存，实际运行还需要视觉缓存和上下文空间。若出现显存不足，先改为每批 1 张、上下文 4096，并关闭其他 GPU 重负载程序。当前设置：每批 ${batch} 张、上下文 ${ctx}。`;
+ }else{
+  hint.textContent=`当前选择 Qwen3-VL 4B。建议先使用每批 3 张、上下文 8192；若仍出现上下文超限或显存不足，再把每批图片降到 1～2 张。当前设置：每批 ${batch} 张、上下文 ${ctx}。`;
+ }
+}
+
+async function checkOutfitOllama(){
+ try{
+  const d=await api("/api/outfit/ollama/status");
+  $("outfitOllamaUrl").value=d.base_url||"http://127.0.0.1:11434";
+  const modelSelect=$("outfitOllamaModel");
+  if(!outfitOllamaSettingsLoaded){
+   if(d.model && [...modelSelect.options].some(o=>o.value===d.model))modelSelect.value=d.model;
+   $("outfitOllamaNumCtx").value=String(d.num_ctx||8192);
+   $("outfitOllamaBatchSize").value=String(d.batch_size||3);
+   outfitOllamaSettingsLoaded=true;
+  }
+  const installed=new Set((d.models||[]).map(m=>m.name));
+  for(const option of modelSelect.options){
+   const ready=installed.has(option.value);
+   option.textContent=(option.value==="qwen3-vl:4b"?"Qwen3-VL 4B（默认，较省显存）":"Qwen2.5-VL 7B（较大模型）")+(d.connected?(ready?" · 已安装":" · 未安装"):"");
+  }
+  $("outfitOllamaConnection").textContent=d.connected?`已连接 · ${d.models.length} 个本地模型`:"未连接";
+  $("outfitOllamaConnection").style.background=d.connected?"#dcfce7":"#fef3c7";
+  updateOutfitModelResourceHint();
+  const selectedInstalled=installed.has(modelSelect.value);
+  const installedText=d.connected?(d.models.length?`本地模型：${d.models.map(m=>`${m.name}（${fmtBytes(m.size)}）`).join("、")}`:"Ollama 已运行，但尚未安装模型。"):`${d.error||"未连接 Ollama"}。请确认 Ollama 正在本机运行。`;
+  const modelText=selectedInstalled?`当前选择 ${modelSelect.value} 已安装。`:`当前选择 ${modelSelect.value} 尚未安装。请运行：ollama pull ${modelSelect.value}`;
+  $("outfitOllamaStatus").textContent=`${installedText} ${modelText} 当前设置：上下文 ${d.num_ctx||8192}，每批 ${d.batch_size||3} 张。`;
+ }catch(e){$("outfitOllamaConnection").textContent="检查失败";$("outfitOllamaStatus").textContent=e.message}
+}
+async function saveOutfitOllamaConfig(){
+ try{
+  const payload={
+   base_url:$("outfitOllamaUrl").value.trim(),
+   model:$("outfitOllamaModel").value,
+   num_ctx:Number($("outfitOllamaNumCtx").value||8192),
+   batch_size:Number($("outfitOllamaBatchSize").value||3)
+  };
+  const d=await api("/api/outfit/ollama/config",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+  await checkOutfitOllama();
+  return d;
+ }catch(e){alert(e.message);throw e}
+}
+async function testOutfitOllama(){
+ const groupId=activeOutfitGroupId||0;
+ try{await saveOutfitOllamaConfig();const d=await api(`/api/outfit/ollama/test?group_id=${groupId}`,{method:"POST"});alert(`${d.message}\n服装大类：${d.suggestion.outfit_type}\n具体款式：${d.suggestion.outfit_style}\n一致性：${d.suggestion.consistency}\n抽样图片：${d.sample_count} 张\n请求批次：${d.batch_count} 批\n上下文：${d.num_ctx}\n每批图片：${d.batch_size} 张`)}
+ catch(e){alert(e.message)}
+}
+async function loadOutfitSummary(){
+ try{const d=await api("/api/outfit/summary");$("outfitTotalGroups").textContent=d.groups;$("outfitAiDone").textContent=d.ai_done;$("outfitManualPending").textContent=d.manual_pending;$("outfitChangeFlagged").textContent=d.change_flagged}
+ catch(e){console.warn(e)}
+}
+function updateOutfitSelection(){
+ $("outfitGroupSelectionCount").textContent=`已选 ${selectedOutfitGroupIds.size} 组`;
+ $("analyzeSelectedOutfitGroups").disabled=selectedOutfitGroupIds.size===0;
+ const mergeBtn=$("mergeSelectedOutfitGroupsBtn");if(mergeBtn)mergeBtn.disabled=selectedOutfitGroupIds.size<2;
+ updateConfirmedRecommendationSelectionCount();
+}
+function updateConfirmedRecommendationSelectionCount(){
+ const total=confirmedOutfitRecommendationGroupIds.size;
+ let selected=0;for(const id of confirmedOutfitRecommendationGroupIds){if(selectedOutfitGroupIds.has(id))selected++;}
+ const el=$("confirmedRecommendationSelectionCount");if(el)el.textContent=`已选 ${selected} / ${total} 组`;
+}
+function selectAllConfirmedRecommendations(){for(const id of confirmedOutfitRecommendationGroupIds)selectedOutfitGroupIds.add(id);loadConfirmedOutfitMergeSuggestions();updateOutfitSelection()}
+function clearAllConfirmedRecommendations(){for(const id of confirmedOutfitRecommendationGroupIds)selectedOutfitGroupIds.delete(id);loadConfirmedOutfitMergeSuggestions();updateOutfitSelection()}
+function selectVisibleOutfitGroups(){document.querySelectorAll("[data-outfit-group-check]").forEach(x=>selectedOutfitGroupIds.add(Number(x.value)));loadOutfitGroups()}
+function clearOutfitGroupSelection(){selectedOutfitGroupIds.clear();loadOutfitGroups()}
+async function mergeSelectedConfirmedOutfitGroups(idsOverride=null){
+ if(outfitGroupMergeRunning)return;
+ const ids=idsOverride?[...new Set(idsOverride.map(Number))]:[...selectedOutfitGroupIds];
+ if(ids.length<2){alert("请至少勾选两个已确认套图组。");return}
+ if(ids.length>20){alert("一次最多合并 20 个套图组，请分批操作。");return}
+ const metas=ids.map(id=>outfitGroupMetaMap.get(id)).filter(Boolean);
+ if(metas.length!==ids.length){alert("部分套图组信息尚未载入。请切换到包含这些组的列表页刷新后再试。");return}
+ const ordered=metas.slice().sort((a,b)=>Number(b.count)-Number(a.count));
+ const target=ordered[0];
+ const details=metas.map(x=>`「${x.name}」(${x.count}张)`).join("、");
+ if(!confirm(`准备合并以下 ${ids.length} 个已确认套图组：\\n${details}\\n\\n将保留图片最多的「${target.name}」作为主组。原图不移动，来源组会隐藏并保留为可恢复记录。继续吗？`))return;
+ const name=prompt("合并后的套图名称：",target.name);if(name===null)return;
+ outfitGroupMergeRunning=true;
+ const btn=$("mergeSelectedOutfitGroupsBtn");if(btn){btn.disabled=true;btn.textContent="正在合并……"}
+ try{
+  const d=await api("/api/outfit/groups/merge",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({group_ids:ids,target_id:target.id,name})});
+  ids.forEach(id=>selectedOutfitGroupIds.delete(id));
+  alert(`合并成功：${d.merged_group_count} 个套图组已合为 1 组，共 ${d.member_count} 张图片。${d.classification_conflict?"原分类存在冲突，主组已标记为待重新分类。":"服装分类已要求重新审核。"}`);
+  outfitGroupPage=1;await loadOutfitGroups();await loadOutfitGroupMergeHistory();await loadConfirmedOutfitMergeSuggestions();await loadGroups();await loadSummary();
+ }catch(e){alert(e.message)}
+ finally{outfitGroupMergeRunning=false;if(btn){btn.textContent="合并勾选的已确认套图组";updateOutfitSelection()}}
+}
+async function loadConfirmedOutfitMergeSuggestions(){
+ const el=$("confirmedOutfitMergeSuggestions");if(!el)return;
+ el.innerHTML='<div class="empty">正在分析已确认套图之间的视觉关联……</div>';
+ try{
+  const threshold=Number($("confirmedOutfitMergeThreshold")?.value||0.80);
+  const d=await api(`/api/outfit/group-merge-suggestions?limit=40&min_similarity=${threshold}`);
+  el.innerHTML="";
+  const stats=$("confirmedOutfitMergeStats");
+  if(d.stale){stats.textContent="视觉候选已过期";el.textContent=d.message;return}
+  confirmedOutfitRecommendationGroupIds.clear();
+  for(const cluster of (d.items||[])){for(const g of (cluster.groups||[]))confirmedOutfitRecommendationGroupIds.add(Number(g.id));}
+  updateConfirmedRecommendationSelectionCount();
+  stats.textContent=`涉及 ${d.group_count||0} 个套图组 · ${d.edge_count||0} 条组间关联 · ${d.items?.length||0} 个推荐集合`;
+  if(!d.items?.length){el.textContent="暂时没有达到条件的已确认套图关联。可以降低最低相似度，或先重新生成第三阶段视觉候选。";return}
+  for(const cluster of d.items){
+   const card=document.createElement("div");card.className="confirmed-merge-recommendation";
+   const title=document.createElement("strong");title.textContent=`推荐集合：${cluster.group_count} 个已确认套图组`;
+   const summary=document.createElement("div");summary.className="muted";summary.textContent=`组间关联 ${cluster.edge_count} 条 · 跨组视觉近邻 ${cluster.total_cross_pair_count} 对 · 最高相似度 ${(cluster.max_similarity*100).toFixed(1)}% · 加权平均 ${(cluster.avg_similarity*100).toFixed(1)}%`;
+   card.append(title,summary);
+   const groupGrid=document.createElement("div");groupGrid.className="confirmed-merge-groups";
+   for(const g of cluster.groups){
+    outfitGroupMetaMap.set(Number(g.id),{id:Number(g.id),name:g.name,count:Number(g.count),outfit_type_name:g.outfit_type_name||"",outfit_style_name:g.outfit_style_name||""});
+    const box=document.createElement("div");box.className="confirmed-merge-group";
+    const label=document.createElement("label");label.className="group-pick";
+    const check=document.createElement("input");check.type="checkbox";check.checked=selectedOutfitGroupIds.has(Number(g.id));
+    const text=document.createElement("span");text.textContent=`${g.name} · ${g.count} 张${g.outfit_type_name?` · ${g.outfit_type_name}${g.outfit_style_name?" / "+g.outfit_style_name:""}`:""}`;
+    check.addEventListener("change",()=>{check.checked?selectedOutfitGroupIds.add(Number(g.id)):selectedOutfitGroupIds.delete(Number(g.id));updateOutfitSelection();refreshClusterMergeButton()});
+    label.append(check,text);box.append(label);
+    const previews=document.createElement("div");previews.className="group-preview";
+    for(const p of (g.previews||[])){const img=document.createElement("img");img.loading="lazy";img.src=p.thumb;img.alt=p.name;img.title=p.name;previews.append(img)}
+    if(!(g.previews||[]).length){const no=document.createElement("div");no.className="muted";no.textContent="无可显示预览";previews.append(no)}
+    box.append(previews);groupGrid.append(box);
+   }
+   card.append(groupGrid);
+   const edgeTitle=document.createElement("div");edgeTitle.className="cross-match-title";edgeTitle.textContent="跨组实际匹配图片（用于检查为什么这些组被关联）";card.append(edgeTitle);
+   for(const edge of (cluster.edges||[])){
+    const edgeBox=document.createElement("div");edgeBox.className="confirmed-merge-edge";
+    const edgeHead=document.createElement("div");edgeHead.className="confirmed-merge-edge-title";
+    edgeHead.textContent=`${edge.group_a_name} ↔ ${edge.group_b_name} · ${edge.cross_pair_count} 对 · 平均 ${(edge.avg_similarity*100).toFixed(1)}% · 最高 ${(edge.max_similarity*100).toFixed(1)}%`;
+    edgeBox.append(edgeHead);
+    const matches=document.createElement("div");matches.className="cross-match-list";
+    for(const pair of (edge.cross_pairs||[])){
+     const pairBox=document.createElement("div");pairBox.className="cross-match-pair";
+     const score=document.createElement("div");score.className="cross-match-score";score.textContent=`视觉相似度 ${(pair.similarity*100).toFixed(1)}%`;pairBox.append(score);
+     for(const imageInfo of [pair.a,pair.b]){
+      const side=document.createElement("div");side.className="cross-match-side";
+      const img=document.createElement("img");img.loading="lazy";img.src=imageInfo.thumb;img.alt=imageInfo.name;img.title=imageInfo.path;
+      const caption=document.createElement("div");caption.className="muted";caption.textContent=imageInfo.name;
+      side.append(img,caption);pairBox.append(side);
+     }
+     matches.append(pairBox);
+    }
+    if(!(edge.cross_pairs||[]).length){const none=document.createElement("div");none.className="muted";none.textContent="无法读取具体配对图片；请结合上方各组预览人工检查。";matches.append(none)}
+    edgeBox.append(matches);card.append(edgeBox);
+   }
+   const actions=document.createElement("div");actions.className="confirmed-merge-actions";
+   const selectAll=document.createElement("button");selectAll.className="secondary";selectAll.textContent="勾选本推荐全部套图组";
+   selectAll.onclick=()=>{for(const g of cluster.groups)selectedOutfitGroupIds.add(Number(g.id));loadConfirmedOutfitMergeSuggestions();updateOutfitSelection()};
+   const clearCluster=document.createElement("button");clearCluster.className="secondary";clearCluster.textContent="取消本推荐选择";
+   clearCluster.onclick=()=>{for(const g of cluster.groups)selectedOutfitGroupIds.delete(Number(g.id));loadConfirmedOutfitMergeSuggestions();updateOutfitSelection()};
+   const mergeSelected=document.createElement("button");mergeSelected.textContent="合并本推荐中勾选的组";
+   mergeSelected.disabled=cluster.groups.filter(g=>selectedOutfitGroupIds.has(Number(g.id))).length<2;
+   mergeSelected.onclick=()=>mergeSelectedConfirmedOutfitGroups(cluster.groups.map(g=>Number(g.id)).filter(id=>selectedOutfitGroupIds.has(id)));
+   function refreshClusterMergeButton(){mergeSelected.disabled=cluster.groups.filter(g=>selectedOutfitGroupIds.has(Number(g.id))).length<2}
+   actions.append(selectAll,clearCluster,mergeSelected);card.append(actions);
+   const note=document.createElement("div");note.className="notice";note.textContent=cluster.note||"视觉关联只是线索，不代表这些组一定属于同一套写真。请检查换装、人物和拍摄内容后再合并。";card.append(note);
+   el.append(card);
+  }
+ }catch(e){el.textContent="读取已确认套图关联失败："+e.message}
+}
+
+async function loadOutfitGroupMergeHistory(){
+ try{
+  const d=await api("/api/outfit/group-merge-history?limit=10");
+  const latest=(d.items||[]).find(x=>!x.undone_at);
+  const btn=$("undoOutfitGroupMergeBtn");if(btn)btn.disabled=!latest||!latest.undo_possible;
+  const status=$("outfitGroupMergeHistoryStatus");if(status)status.textContent=latest?`最近合并 ${new Date(latest.created_at*1000).toLocaleString()} · ${latest.group_count} 组合并到 #${latest.target_id} · ${latest.reason}`:"暂无未撤销的套图组合并记录";
+ }catch(e){const status=$("outfitGroupMergeHistoryStatus");if(status)status.textContent=`读取合并记录失败：${e.message}`}
+}
+async function undoLatestOutfitGroupMerge(){
+ try{
+  const d=await api("/api/outfit/group-merge-history?limit=10");
+  const latest=(d.items||[]).find(x=>!x.undone_at&&x.undo_possible);if(!latest)return;
+  if(!confirm(`确定撤销最近一次套图组合并（${latest.group_count} 组合并到 #${latest.target_id}）？原来的组、图片成员和分类会恢复。`))return;
+  const result=await api(`/api/outfit/group-merge-history/${latest.id}/undo`,{method:"POST"});
+  alert(result.message);selectedOutfitGroupIds.clear();outfitGroupPage=1;await loadOutfitGroups();await loadOutfitGroupMergeHistory();await loadConfirmedOutfitMergeSuggestions();await loadGroups();await loadSummary();
+ }catch(e){alert(e.message);await loadOutfitGroupMergeHistory()}
+}
+
+async function loadOutfitGroups(){
+ try{
+  const status=$("outfitGroupFilter").value;const d=await api(`/api/outfit/groups?page=${outfitGroupPage}&page_size=${outfitGroupPageSize}&status=${status}`);outfitGroupTotal=d.total;
+  const pages=Math.max(1,Math.ceil(d.total/outfitGroupPageSize));if(outfitGroupPage>pages){outfitGroupPage=pages;return loadOutfitGroups()}
+  const el=$("outfitGroupList");el.innerHTML="";
+  if(!d.items.length)el.innerHTML='<div class="empty">当前筛选没有套图组。请先在第四阶段确认套图候选。</div>';
+  for(const g of d.items){
+   outfitGroupMetaMap.set(g.id,g);
+   const card=document.createElement("div");card.className="outfit-group-card";
+   const head=document.createElement("div");head.className="grouphead";
+   const left=document.createElement("div");const title=document.createElement("strong");title.textContent=`${g.name} · ${g.count} 张`;const meta=document.createElement("div");meta.className="muted";meta.textContent=`服装分类：${g.outfit_type_name||"未分类"}${g.outfit_style_name?" / "+g.outfit_style_name:""} · ${g.review_status==="reviewed"?"已人工审核":"待人工分类"}`;left.append(title,meta);
+   const right=document.createElement("div");right.style.display="flex";right.style.gap="8px";right.style.alignItems="center";
+   const check=document.createElement("input");check.type="checkbox";check.value=g.id;check.setAttribute("data-outfit-group-check","1");check.checked=selectedOutfitGroupIds.has(g.id);check.style.width="18px";check.addEventListener("change",()=>{check.checked?selectedOutfitGroupIds.add(g.id):selectedOutfitGroupIds.delete(g.id);updateOutfitSelection()});
+   const open=document.createElement("button");open.className="secondary";open.textContent="查看 / 分类";open.onclick=()=>openOutfitGroup(g.id);
+   right.append(check,open);head.append(left,right);card.append(head);
+   const previews=document.createElement("div");previews.className="outfit-group-preview";for(const x of g.previews){const img=document.createElement("img");img.loading="lazy";img.src=x.thumb;img.alt=x.name;previews.append(img)}card.append(previews);
+   const tags=document.createElement("div");tags.className="muted";const ai=g.ai_suggestion||{};tags.textContent=`AI：${g.ai_status==="ok"?`${ai.outfit_type||"未判断"}${ai.outfit_style?" / "+ai.outfit_style:""} · ${consistencyLabel(ai.consistency)}`:g.ai_status==="error"?`分析失败：${g.ai_error||"未知错误"}`:"尚未 AI 分析"}；人工状态：${g.review_status==="reviewed"?"已审核":"待审核"}`;card.append(tags);
+   if(g.consistency==="multiple_outfits"||g.consistency==="possible_change"){const warn=document.createElement("div");warn.className="notice";warn.textContent=`换装提示：${consistencyLabel(g.consistency)}。请优先检查此组。`;card.append(warn)}
+   el.append(card);
+  }
+  $("outfitPageLabel").textContent=`第 ${outfitGroupPage}/${pages} 页 · 共 ${d.total} 组`;
+  $("outfitFirst").disabled=$("outfitPrev").disabled=outfitGroupPage<=1;$("outfitNext").disabled=$("outfitLast").disabled=outfitGroupPage>=pages;
+  updateOutfitSelection();await loadOutfitSummary();
+ }catch(e){$("outfitGroupList").textContent="读取套图分类列表失败："+e.message}
+}
+function consistencyLabel(value){return ({unknown:"未检查",consistent:"样本服装一致",possible_change:"疑似换装",multiple_outfits:"样本中存在多套服装",uncertain:"无法判断"})[value]||"无法判断"}
+function changeOutfitGroupPage(delta){outfitGroupPage=Math.max(1,Math.min(Math.max(1,Math.ceil(outfitGroupTotal/outfitGroupPageSize)),outfitGroupPage+delta));loadOutfitGroups()}
+function goOutfitGroupPage(target){outfitGroupPage=target==="last"?Math.max(1,Math.ceil(outfitGroupTotal/outfitGroupPageSize)):Math.max(1,Number(target)||1);loadOutfitGroups()}
+async function openOutfitGroup(groupId){
+ activeOutfitGroupId=groupId;outfitDetailPage=1;selectedOutfitSplitImageIds.clear();lastOutfitSplitHistoryId=null;await loadOutfitGroupDetail()
+}
+function changeOutfitDetailPage(delta){outfitDetailPage=Math.max(1,Math.min(Math.max(1,Math.ceil(outfitDetailTotal/outfitDetailPageSize)),outfitDetailPage+delta));loadOutfitGroupDetail()}
+async function loadOutfitGroupDetail(){
+ if(!activeOutfitGroupId)return;
+ try{
+  const d=await api(`/api/outfit/groups/${activeOutfitGroupId}?page=${outfitDetailPage}&page_size=${outfitDetailPageSize}`);outfitDetailTotal=d.total;const c=d.classification||{};const el=$("outfitGroupDetail");el.innerHTML="";
+  const card=document.createElement("div");card.className="cleanup-card";
+  const head=document.createElement("div");head.className="grouphead";const title=document.createElement("strong");title.textContent=`套图分类：${d.group.name} · ${d.total} 张`;const close=document.createElement("button");close.className="secondary";close.textContent="关闭详情";close.onclick=()=>{activeOutfitGroupId=null;selectedOutfitSplitImageIds.clear();el.innerHTML=""};head.append(title,close);card.append(head);
+  const form=document.createElement("div");form.className="outfit-form";
+  form.innerHTML=`<label>服装类型<select id="outfitTypeSelect"></select></label><label>具体款式<select id="outfitStyleSelect"></select></label><label>服装一致性<select id="outfitConsistencySelect"><option value="unknown">未检查</option><option value="consistent">样本服装一致</option><option value="possible_change">疑似换装</option><option value="multiple_outfits">样本中存在多套服装</option><option value="uncertain">无法判断</option></select></label><label>主要颜色（用逗号分隔）<input id="outfitColorsInput" placeholder="例如：黑色、白色、红色"></label><label style="grid-column:1/-1">人工备注<textarea id="outfitNotesInput" placeholder="补充服装特征、细节或需要复核的内容"></textarea></label>`;
+  card.append(form);refreshOutfitTypeSelect(c.outfit_type_id||null);$("outfitConsistencySelect").value=c.consistency||"unknown";$("outfitColorsInput").value=(c.main_colors||[]).join("，");$("outfitNotesInput").value=c.notes||"";$("outfitTypeSelect").addEventListener("change",()=>refreshOutfitStyleSelect());if(c.outfit_style_id)refreshOutfitStyleSelect(c.outfit_style_id);
+  const formActions=document.createElement("div");formActions.className="set-candidate-actions";
+  const save=document.createElement("button");save.textContent="保存人工分类";save.onclick=()=>saveOutfitClassification(activeOutfitGroupId);
+  const analyse=document.createElement("button");analyse.className="secondary";analyse.textContent="AI 分析本组";analyse.onclick=()=>startOutfitAnalysis([activeOutfitGroupId]);
+  const addStyle=document.createElement("button");addStyle.className="secondary";addStyle.textContent="添加当前类型的具体款式";addStyle.onclick=()=>addOutfitStyle();
+  formActions.append(save,analyse,addStyle);card.append(formActions);
+  if(c.ai_status==="error"){const err=document.createElement("div");err.className="notice";err.textContent="AI 分析错误："+c.ai_error;card.append(err)}
+  if(c.ai_suggestion&&Object.keys(c.ai_suggestion).length){
+   const ai=document.createElement("div");ai.className="outfit-ai-box";
+   const sampleCards=(d.ai_samples||[]).map(x=>`<div class="outfit-ai-sample"><img loading="lazy" src="${esc(x.thumb)}"><strong>样本 ${x.index} · ${esc(x.outfit_label||"未分组")}</strong><div>${esc(x.clothing_description||"")}</div></div>`).join("");
+   ai.innerHTML=`<strong>AI 建议（尚未写入人工分类）</strong><div>服装大类：${esc(c.ai_suggestion.outfit_type||"待确认")}；具体款式：${esc(c.ai_suggestion.outfit_style||"未细分")}</div><div>主要颜色：${esc((c.ai_suggestion.main_colors||[]).join("、"))}</div><div>一致性：${esc(consistencyLabel(c.ai_suggestion.consistency))}；模型自评置信度：${Math.round((c.ai_suggestion.confidence||0)*100)}%</div><div>${esc(c.ai_suggestion.observations||"")}</div><div class="outfit-ai-samples">${sampleCards}</div><div class="muted">模型：${esc(c.ai_model||"")}。只分析了上述样本，未抽到的照片仍需检查。</div>`;
+   const apply=document.createElement("button");apply.className="secondary";apply.textContent="尝试把 AI 建议填入分类表单";apply.onclick=()=>applyOutfitAiSuggestion(c.ai_suggestion);ai.append(apply);card.append(ai);
+  }
+  const splitIntro=document.createElement("div");splitIntro.className="notice";splitIntro.textContent="若 AI 或人工检查发现换装，可在下方勾选属于另一套服装的照片，拆成新的人工套图组。拆分不会移动图片；拆分后两个组都需要重新分类。";card.append(splitIntro);
+  const splitBar=document.createElement("div");splitBar.className="set-candidate-actions";const selected=document.createElement("span");selected.className="pill";selected.id="outfitSplitSelectedCount";selected.textContent=`已选 ${selectedOutfitSplitImageIds.size} 张`;
+  const split=document.createElement("button");split.textContent="把勾选图片拆成新套图";split.disabled=selectedOutfitSplitImageIds.size===0;split.onclick=()=>splitOutfitGroup(activeOutfitGroupId,d.group.name);
+  const undo=document.createElement("button");undo.className="warn";undo.textContent="撤销最近一次拆分";undo.disabled=!lastOutfitSplitHistoryId;undo.onclick=()=>undoOutfitGroupSplit();splitBar.append(selected,split,undo);card.append(splitBar);
+  const grid=document.createElement("div");grid.className="grid";
+  for(const x of d.items){const box=document.createElement("div");box.className="set-candidate-member";const img=document.createElement("img");img.loading="lazy";img.src=x.thumb;img.alt=x.name;const name=document.createElement("div");name.className="name";name.textContent=x.name;const info=document.createElement("div");info.className="muted";info.textContent=[x.capture_time,x.camera_model,x.width&&x.height?`${x.width}×${x.height}`:"",fmtBytes(x.size)].filter(Boolean).join(" · ");const label=document.createElement("label");label.className="outfit-member-check";const cb=document.createElement("input");cb.type="checkbox";cb.checked=selectedOutfitSplitImageIds.has(x.id);cb.addEventListener("change",()=>{cb.checked?selectedOutfitSplitImageIds.add(x.id):selectedOutfitSplitImageIds.delete(x.id);selected.textContent=`已选 ${selectedOutfitSplitImageIds.size} 张`;split.disabled=selectedOutfitSplitImageIds.size===0});label.append(cb,document.createTextNode("属于另一套服装 / 拆出去"));box.append(img,name,info,label);grid.append(box)}
+  card.append(grid);
+  const pager=document.createElement("div");pager.className="visual-pager";const prev=document.createElement("button");prev.className="secondary";prev.textContent="上一页";prev.disabled=outfitDetailPage<=1;prev.onclick=()=>changeOutfitDetailPage(-1);const label=document.createElement("span");label.textContent=`第 ${outfitDetailPage}/${Math.max(1,Math.ceil(d.total/outfitDetailPageSize))} 页 · 共 ${d.total} 张`;const next=document.createElement("button");next.className="secondary";next.textContent="下一页";next.disabled=outfitDetailPage>=Math.max(1,Math.ceil(d.total/outfitDetailPageSize));next.onclick=()=>changeOutfitDetailPage(1);pager.append(prev,label,next);card.append(pager);el.append(card);el.scrollIntoView({behavior:"smooth",block:"start"});
+ }catch(e){$("outfitGroupDetail").textContent="读取套图详情失败："+e.message}
+}
+async function saveOutfitClassification(groupId){
+ try{const colors=$("outfitColorsInput").value.split(/[，,、]/).map(x=>x.trim()).filter(Boolean);const d=await api(`/api/outfit/groups/${groupId}/classification`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({outfit_type_id:$ ("outfitTypeSelect").value?Number($("outfitTypeSelect").value):null,outfit_style_id:$ ("outfitStyleSelect").value?Number($("outfitStyleSelect").value):null,consistency:$("outfitConsistencySelect").value,main_colors:colors,notes:$("outfitNotesInput").value})});alert(d.message);await loadOutfitGroups();await loadOutfitSummary();await loadOutfitGroupDetail()}
+ catch(e){alert(e.message)}
+}
+async function applyOutfitAiSuggestion(suggestion){
+ if(!suggestion)return;
+ let type=outfitTaxonomy.find(t=>t.name===suggestion.outfit_type);
+ if(!type&&suggestion.outfit_type){if(confirm(`分类体系中没有「${suggestion.outfit_type}」。是否添加为新服装类型？`)){try{await api("/api/outfit/taxonomy/types",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:suggestion.outfit_type})});await loadOutfitTaxonomy();type=outfitTaxonomy.find(t=>t.name===suggestion.outfit_type)}catch(e){alert(e.message)}}}
+ if(type){refreshOutfitTypeSelect(type.id);let style=(type.styles||[]).find(x=>x.name===suggestion.outfit_style);if(!style&&suggestion.outfit_style){if(confirm(`「${type.name}」下没有「${suggestion.outfit_style}」。是否添加为新款式？`)){try{await api("/api/outfit/taxonomy/styles",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type_id:type.id,name:suggestion.outfit_style})});await loadOutfitTaxonomy();type=outfitTaxonomy.find(t=>t.id===type.id);style=type.styles.find(x=>x.name===suggestion.outfit_style)}catch(e){alert(e.message)}}}if(style)refreshOutfitStyleSelect(style.id)}
+ $("outfitConsistencySelect").value=suggestion.consistency||"uncertain";$("outfitColorsInput").value=(suggestion.main_colors||[]).join("，");if(suggestion.observations)$("outfitNotesInput").value=suggestion.observations;
+}
+async function splitOutfitGroup(groupId,groupName){
+ const ids=[...selectedOutfitSplitImageIds];if(!ids.length)return;const name=prompt("为拆出的另一套写真命名：",`${groupName} - 另一套服装`);if(name===null)return;
+ if(!confirm(`将 ${ids.length} 张图片从「${groupName}」移动到新的人工套图组「${name}」。原始图片文件不会移动，只修改数据库分组。继续吗？`))return;
+ try{const d=await api(`/api/outfit/groups/${groupId}/split`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image_ids:ids,name})});selectedOutfitSplitImageIds.clear();lastOutfitSplitHistoryId=d.history_id;alert(`已拆出 ${d.split_count} 张，原组剩余 ${d.remaining_count} 张。两个组都需重新审核分类。`);await loadOutfitGroupDetail();await loadOutfitGroups();await loadOutfitSummary();await loadConfirmedOutfitMergeSuggestions()}
+ catch(e){alert(e.message)}
+}
+async function undoOutfitGroupSplit(){if(!lastOutfitSplitHistoryId)return;if(!confirm("确定撤销最近一次拆分？如果拆分后的组已经被修改，系统会拒绝撤销以保护数据。"))return;try{const d=await api(`/api/outfit/split-history/${lastOutfitSplitHistoryId}/undo`,{method:"POST"});alert(d.message);lastOutfitSplitHistoryId=null;selectedOutfitSplitImageIds.clear();await loadOutfitGroups();await loadOutfitSummary();if(activeOutfitGroupId)await loadOutfitGroupDetail()}catch(e){alert(e.message)}}
+async function startOutfitAnalysis(ids=null){
+ const groupIds=ids||[...selectedOutfitGroupIds];if(!groupIds.length){alert("请先勾选需要 AI 分析的套图组");return}
+ try{await saveOutfitOllamaConfig();const d=await api("/api/outfit/analysis/start",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({group_ids:groupIds})});alert(`已启动 ${d.groups} 组的服装分析，使用模型 ${d.model}。`);pollOutfitAnalysis()}
+ catch(e){alert(e.message)}
+}
+async function stopOutfitAnalysis(){await api("/api/outfit/analysis/stop",{method:"POST"});pollOutfitAnalysis()}
+async function pollOutfitAnalysis(){
+ try{const s=await api("/api/outfit/analysis/status");const p=s.total?Math.round(s.processed/s.total*100):0;$("outfitAnalysisStatus").textContent=`${s.message} · ${s.processed}/${s.total}（${p}%）· 成功 ${s.success} · 异常 ${s.errors} · 模型 ${s.model||"未设置"} · 上下文 ${s.num_ctx||8192} · 每批 ${s.batch_size||3} 张`+(s.current?` · 当前 ${s.current}`:"");$("outfitAnalysisBar").style.width=p+"%";
+  $("stopOutfitAnalysisBtn").disabled=!s.running;
+  $("analyzeSelectedOutfitGroups").disabled=s.running||selectedOutfitGroupIds.size===0;
+  if(s.running){if(outfitAnalysisPollTimer)clearTimeout(outfitAnalysisPollTimer);outfitAnalysisPollTimer=setTimeout(pollOutfitAnalysis,1500)}else{await loadOutfitGroups();await loadOutfitSummary();if(activeOutfitGroupId)await loadOutfitGroupDetail()}
+ }catch(e){$("outfitAnalysisStatus").textContent="读取分析状态失败："+e.message}
+}
+
+async function loadGroups(){try{const d=await api("/api/groups");const el=$("groupsList");el.innerHTML="";if(!d.items.length){el.innerHTML='<div class="empty">还没有人工创建的套图组</div>';return}for(const g of d.items){const box=document.createElement("div");box.className="group-card";box.innerHTML=`<div class="grouphead"><div><strong>${esc(g.name)}</strong> <span class="pill">${g.count} 张</span><div class="muted">创建时间：${new Date(g.created_at*1000).toLocaleString()}</div></div><div><button class="secondary" data-open="${g.id}">查看</button> <button class="danger" data-delete="${g.id}">删除分组</button></div></div>`;box.querySelector("[data-open]").onclick=()=>showGroup(g.id);box.querySelector("[data-delete]").onclick=()=>deleteGroup(g.id);el.append(box)}}catch(e){$("groupsList").textContent=e.message}}
+async function showGroup(id){try{const d=await api(`/api/groups/${id}`);const el=$("groupDetail");el.innerHTML="";const card=document.createElement("div");card.className="group-card";const head=document.createElement("div");head.className="grouphead";const title=document.createElement("strong");title.textContent=`${d.group.name} · ${d.items.length} 张`;const close=document.createElement("button");close.className="secondary";close.textContent="收起";close.onclick=()=>el.innerHTML="";head.append(title,close);const row=document.createElement("div");row.className="grid";card.append(head,row);el.append(card);for(const x of d.items){const box=document.createElement("div");box.className="item";const img=document.createElement("img");img.src=x.thumb;const meta=document.createElement("div");meta.className="meta";const name=document.createElement("strong");name.textContent=x.name;const path=document.createElement("div");path.className="muted";path.textContent=x.path;meta.append(name,path);const btn=document.createElement("button");btn.className="warn";btn.textContent="从此组移除";btn.style.margin="0 8px 8px";btn.onclick=()=>removeMember(id,x.id);box.append(img,meta,btn);row.append(box)}}catch(e){alert(e.message)}}
+async function removeMember(gid,iid){try{await api(`/api/groups/${gid}/members/${iid}`,{method:"DELETE"});showGroup(gid);loadGroups()}catch(e){alert(e.message)}}
+async function deleteGroup(id){if(!confirm("只删除这个人工分组记录，不会删除任何图片文件。确定吗？"))return;try{await api(`/api/groups/${id}`,{method:"DELETE"});$("groupDetail").innerHTML="";loadGroups();loadSummary()}catch(e){alert(e.message)}}
+$("outfitOllamaModel").addEventListener("change",updateOutfitModelResourceHint);
+$("outfitOllamaNumCtx").addEventListener("change",updateOutfitModelResourceHint);
+$("outfitOllamaBatchSize").addEventListener("change",updateOutfitModelResourceHint);
+loadSummary();loadImages();loadGroups();loadExact();loadNear();refreshCleanup();loadCleanupGroups();loadQuarantine();loadPhotoSetCandidates();loadCandidateHistory();loadCandidateMergeSuggestions();loadOutfitGroupMergeHistory();loadConfirmedOutfitMergeSuggestions();updateCandidateMergeControls();pollMetadata();pollVisual();loadOutfitTaxonomy();checkOutfitOllama();loadOutfitSummary();loadOutfitGroups();pollOutfitAnalysis();
+</script></body></html>
