@@ -3467,7 +3467,7 @@ def list_outfit_groups(page: int = 1, page_size: int = 12, status: str = "all"):
         elif status == "ai_error":
             clauses.append("c.ai_status='error'")
         elif status == "ai_pending":
-            clauses.append("COALESCE(c.ai_status,'none') IN ('none','stale','error')")
+            clauses.append("COALESCE(c.ai_status,'none') IN ('none','stale')")
         elif status == "small_groups":
             clauses.append("""(SELECT COUNT(*) FROM photo_group_members gm2
                 JOIN images i2 ON i2.id=gm2.image_id AND i2.status!='quarantined'
