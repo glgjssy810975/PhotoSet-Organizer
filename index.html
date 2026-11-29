@@ -317,7 +317,7 @@ button.secondary{background:#475569}button.warn{background:#b45309}button.danger
 <div class="toolbar">
  <label style="display:flex;align-items:center;gap:7px;margin:0">查看范围
   <select id="outfitGroupFilter" onchange="outfitGroupPage=1;loadOutfitGroups()" style="padding:8px;border:1px solid #cbd2dc;border-radius:7px">
-   <option value="all">全部已确认套图</option><option value="unclassified" selected>待人工分类</option><option value="reviewed">已人工审核</option><option value="change_flagged">AI 提示可能换装</option><option value="ai_error">AI 分析失败</option>
+   <option value="all">全部已确认套图</option><option value="unclassified" selected>待人工分类</option><option value="ai_pending">待 AI 分类</option><option value="small_groups">5 张图以内的套图</option><option value="reviewed">已人工审核</option><option value="change_flagged">AI 提示可能换装</option><option value="ai_error">AI 分析失败</option>
   </select>
  </label>
  <button class="secondary" onclick="selectVisibleOutfitGroups()">勾选当前页</button>
