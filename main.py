@@ -3453,7 +3453,7 @@ def save_outfit_ollama_config(req: OutfitOllamaConfigRequest):
 def list_outfit_groups(page: int = 1, page_size: int = 12, status: str = "all"):
     page = max(1, page)
     page_size = min(30, max(1, page_size))
-    if status not in {"all", "unclassified", "reviewed", "change_flagged", "ai_error"}:
+    if status not in {"all", "unclassified", "reviewed", "change_flagged", "ai_error", "ai_pending", "small_groups"}:
         raise HTTPException(400, "无效的服装分类筛选")
     con = db_connect()
     try:
@@ -3466,6 +3466,12 @@ def list_outfit_groups(page: int = 1, page_size: int = 12, status: str = "all"):
             clauses.append("c.consistency IN ('possible_change','multiple_outfits')")
         elif status == "ai_error":
             clauses.append("c.ai_status='error'")
+        elif status == "ai_pending":
+            clauses.append("COALESCE(c.ai_status,'none') IN ('none','stale','error')")
+        elif status == "small_groups":
+            clauses.append("""(SELECT COUNT(*) FROM photo_group_members gm2
+                JOIN images i2 ON i2.id=gm2.image_id AND i2.status!='quarantined'
+                WHERE gm2.group_id=g.id) <= 5""")
         where = "WHERE " + " AND ".join(clauses)
         sql = f"""SELECT g.id,g.name,g.note,g.created_at,g.updated_at,COUNT(i.id) AS count,
             c.review_status,c.consistency,c.ai_status,c.ai_model,c.ai_error,c.last_ai_at,
@@ -3502,6 +3508,13 @@ def list_outfit_groups(page: int = 1, page_size: int = 12, status: str = "all"):
                 WHERE c.consistency IN ('possible_change','multiple_outfits') AND NOT EXISTS (SELECT 1 FROM photo_group_merge_map mm WHERE mm.source_group_id=g.id)""").fetchone()[0],
             "ai_error": con.execute("""SELECT COUNT(*) FROM photo_group_outfit c JOIN photo_groups g ON g.id=c.group_id
                 WHERE c.ai_status='error' AND NOT EXISTS (SELECT 1 FROM photo_group_merge_map mm WHERE mm.source_group_id=g.id)""").fetchone()[0],
+            "ai_pending": con.execute("""SELECT COUNT(*) FROM photo_groups g LEFT JOIN photo_group_outfit c ON c.group_id=g.id
+                WHERE NOT EXISTS (SELECT 1 FROM photo_group_merge_map mm WHERE mm.source_group_id=g.id)
+                AND COALESCE(c.ai_status,'none') IN ('none','stale','error')""").fetchone()[0],
+            "small_groups": con.execute("""SELECT COUNT(*) FROM photo_groups g
+                WHERE NOT EXISTS (SELECT 1 FROM photo_group_merge_map mm WHERE mm.source_group_id=g.id)
+                AND (SELECT COUNT(*) FROM photo_group_members gm JOIN images i ON i.id=gm.image_id AND i.status!='quarantined'
+                    WHERE gm.group_id=g.id) BETWEEN 1 AND 5""").fetchone()[0],
         }
         return {"total": total, "page": page, "page_size": page_size, "status": status, "counts": counts, "items": items}
     finally:
