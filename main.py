@@ -3072,17 +3072,16 @@ def _parse_ollama_outfit_content(content: str) -> dict:
 
 
 def _ollama_call_for_outfit(base_url: str, model: str, prompt: str, images: list[str], num_ctx: int) -> dict:
-    num_predict = min(4096, max(900, num_ctx // 2)) if len(images) >= 2 else 900
     payload = {
         "model": model,
         "messages": [{"role": "user", "content": prompt, "images": images}],
         "format": "json",
         "stream": False,
         "keep_alive": "5m",
-        "options": {"temperature": 0, "num_ctx": num_ctx, "num_predict": num_predict},
+        "options": {"temperature": 0, "num_ctx": num_ctx, "num_predict": 900},
     }
     try:
-        response = _ollama_json_request(base_url, "/api/chat", payload, timeout=900)
+        response = _ollama_json_request(base_url, "/api/chat", payload, timeout=300)
     except Exception as exc:
         message = str(exc)
         if "exceeds the available context size" in message.lower() or "context size" in message.lower():
@@ -3112,7 +3111,6 @@ def _ollama_call_for_outfit(base_url: str, model: str, prompt: str, images: list
             for key in metadata_keys
             if response.get(key) is not None
         }
-        metadata["thinking_chars"] = len(str(message.get("thinking") or ""))
         raise RuntimeError(
             f"{exc}；诊断信息：模型={model}，本批图片数={len(images)}，"
             f"num_ctx={num_ctx}，响应元数据={json.dumps(metadata, ensure_ascii=False)}，"
