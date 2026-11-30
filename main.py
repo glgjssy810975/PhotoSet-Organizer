@@ -3078,7 +3078,8 @@ def _ollama_call_for_outfit(base_url: str, model: str, prompt: str, images: list
         "format": "json",
         "stream": False,
         "keep_alive": "5m",
-        "options": {"temperature": 0, "num_ctx": num_ctx, "num_predict": 900},
+        "think": False,
+        "options": {"temperature": 0, "num_ctx": num_ctx, "num_predict": 1800},
     }
     try:
         response = _ollama_json_request(base_url, "/api/chat", payload, timeout=300)
@@ -3111,9 +3112,12 @@ def _ollama_call_for_outfit(base_url: str, model: str, prompt: str, images: list
             for key in metadata_keys
             if response.get(key) is not None
         }
+        thinking_text = str(message.get("thinking") or "").strip()
+        thinking_preview = thinking_text[:200] + ("…" if len(thinking_text) > 200 else "")
         raise RuntimeError(
             f"{exc}；诊断信息：模型={model}，本批图片数={len(images)}，"
             f"num_ctx={num_ctx}，响应元数据={json.dumps(metadata, ensure_ascii=False)}，"
+            f"thinking_present={bool(thinking_text)}，thinking 前200字符={thinking_preview!r}，"
             f"原始 content 前500字符={preview!r}"
         ) from exc
 
@@ -3158,7 +3162,8 @@ def _merge_outfit_batch_results(batch_results: list[dict], sample_records: list[
             "format": "json",
             "stream": False,
             "keep_alive": "5m",
-            "options": {"temperature": 0, "num_ctx": num_ctx, "num_predict": 700},
+            "think": False,
+            "options": {"temperature": 0, "num_ctx": num_ctx, "num_predict": 1000},
         }, timeout=180)
         merged = _parse_ollama_outfit_content(((response.get("message") or {}).get("content") or ""))
         merged["samples"] = mapped_samples
