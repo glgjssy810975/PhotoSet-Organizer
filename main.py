@@ -3072,7 +3072,7 @@ def _parse_ollama_outfit_content(content: str) -> dict:
 
 
 def _ollama_call_for_outfit(base_url: str, model: str, prompt: str, images: list[str], num_ctx: int) -> dict:
-num_predict = min(4096, max(900, num_ctx // 2)) if len(images) >= 2 else 900
+    num_predict = min(4096, max(900, num_ctx // 2)) if len(images) >= 2 else 900
     payload = {
         "model": model,
         "messages": [{"role": "user", "content": prompt, "images": images}],
