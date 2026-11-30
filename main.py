@@ -3082,7 +3082,7 @@ def _ollama_call_for_outfit(base_url: str, model: str, prompt: str, images: list
         "options": {"temperature": 0, "num_ctx": num_ctx, "num_predict": num_predict},
     }
     try:
-        response = _ollama_json_request(base_url, "/api/chat", payload, timeout=300)
+        response = _ollama_json_request(base_url, "/api/chat", payload, timeout=900)
     except Exception as exc:
         message = str(exc)
         if "exceeds the available context size" in message.lower() or "context size" in message.lower():
