@@ -3091,8 +3091,31 @@ def _ollama_call_for_outfit(base_url: str, model: str, prompt: str, images: list
                 f" 原始错误：{message}"
             ) from exc
         raise
-    content = ((response.get("message") or {}).get("content") or "")
-    return _parse_ollama_outfit_content(content)
+    message = response.get("message") or {}
+    content = message.get("content") or ""
+    try:
+        return _parse_ollama_outfit_content(content)
+    except RuntimeError as exc:
+        # Diagnostic-only detail: never include image base64 or the full request payload.
+        raw_text = str(content).strip()
+        preview = raw_text[:500] if raw_text else "<空字符串>"
+        if len(raw_text) > 500:
+            preview += "…（已截断）"
+        metadata_keys = (
+            "done_reason", "prompt_eval_count", "eval_count",
+            "prompt_eval_duration", "eval_duration", "load_duration",
+            "total_duration",
+        )
+        metadata = {
+            key: response.get(key)
+            for key in metadata_keys
+            if response.get(key) is not None
+        }
+        raise RuntimeError(
+            f"{exc}；诊断信息：模型={model}，本批图片数={len(images)}，"
+            f"num_ctx={num_ctx}，响应元数据={json.dumps(metadata, ensure_ascii=False)}，"
+            f"原始 content 前500字符={preview!r}"
+        ) from exc
 
 
 def _merge_outfit_batch_results(batch_results: list[dict], sample_records: list[dict],
